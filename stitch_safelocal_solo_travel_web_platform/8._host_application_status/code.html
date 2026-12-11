@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Host Application &amp; Status — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared Guardian-Host Portal Header -->
+    <header class="sticky top-0 z-30 bg-surface-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_person</span>
+          </div>
+          <span class="font-headline text-title-lg text-primary">SafeLocal</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Guardian-Host Portal</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-gutter-lg" aria-label="Host navigation">
+          <a href="#dashboard" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-gutter-xs">Dashboard</a>
+          <a href="#create" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-gutter-xs">My Experiences</a>
+          <a href="#application" class="font-label text-label-lg text-primary border-b-2 border-primary py-gutter-xs">Application Status</a>
+        </nav>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="document.getElementById(&#39;mobile-nav&#39;).classList.toggle(&#39;hidden&#39;)" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+      </div>
+      <div id="mobile-nav" class="hidden md:hidden border-t border-outline-variant bg-surface-lowest px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+        <a href="#dashboard" class="font-label text-label-lg text-on-surface-variant py-gutter-xs">Dashboard</a>
+        <a href="#create" class="font-label text-label-lg text-on-surface-variant py-gutter-xs">My Experiences</a>
+        <a href="#application" class="font-label text-label-lg text-primary py-gutter-xs">Application Status</a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-primary">Guardian-Host Application</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Verified badges are issued only after admin review and approval.</p>
+        </div>
+        <!-- Interactive Status Previewer -->
+        <div class="flex flex-wrap gap-gutter-xs bg-surface-low p-gutter-xs rounded-md">
+          <button type="button" onclick="setStatus(&#39;needs-changes&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-surface-lowest text-primary font-label text-label-sm shadow-sm">Needs Changes</button>
+          <button type="button" onclick="setStatus(&#39;pending&#39;)" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-sm">Pending</button>
+          <button type="button" onclick="setStatus(&#39;approved&#39;)" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-sm">Approved</button>
+          <button type="button" onclick="setStatus(&#39;rejected&#39;)" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant font-label text-label-sm">Rejected</button>
+        </div>
+      </div>
+
+      <!-- Status Banner -->
+      <section id="status-banner" class="rounded-xl border border-warning bg-warning-container text-on-warning-container p-gutter-lg flex items-start gap-gutter-md" role="status">
+        <span class="material-symbols-outlined text-[24px] shrink-0" aria-hidden="true">edit_note</span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="status-title" class="font-title text-title-lg">Application Status: Needs Changes</h2>
+          <p id="status-desc" class="font-body text-body-md">
+            <strong>Admin Review Note:</strong> Please re-upload a clearer front photo of your government ID (edges were cropped) and list your spoken languages.
+          </p>
+        </div>
+      </section>
+
+      <!-- Application Form -->
+      <form class="bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg" onsubmit="event.preventDefault();">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">City</span>
+            <select class="rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option selected>Jaipur, Rajasthan</option>
+              <option>Udaipur, Rajasthan</option>
+              <option>Jodhpur, Rajasthan</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Languages Spoken</span>
+            <input type="text" value="English, Hindi, Marwari" class="rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface">Host Bio &amp; Local Expertise</span>
+          <textarea rows="4" class="rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">I am a Jaipur-born textile designer and heritage walker who loves introducing solo women travellers to quiet stepwells and family-run workshops.</textarea>
+        </label>
+
+        <!-- Private ID Upload Dropzone -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Government ID Upload</span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary">
+              <span class="material-symbols-outlined text-[14px]">lock</span>
+              <span>Admin review only — never shown publicly</span>
+            </span>
+          </div>
+          <label class="border-2 border-dashed border-outline-variant rounded-xl p-gutter-xl bg-surface text-center cursor-pointer hover:border-primary transition-colors duration-state-change flex flex-col items-center gap-gutter-sm">
+            <input type="file" class="sr-only">
+            <span class="material-symbols-outlined text-[32px] text-primary">upload_file</span>
+            <span class="font-title text-title-md text-on-surface">Drop Aadhaar, Passport, or Voter ID here</span>
+            <span class="font-body text-body-md text-on-surface-variant">Encrypted at rest • Private Admin Access only • PDF, JPG, PNG up to 5MB</span>
+          </label>
+        </div>
+
+        <!-- Consent Checkbox -->
+        <label class="flex items-start gap-gutter-sm cursor-pointer">
+          <input type="checkbox" checked class="mt-1 rounded border-outline-variant text-primary focus:ring-primary">
+          <span class="font-body text-body-md text-on-surface-variant">
+            I consent to SafeLocal&#39;s identity verification check and agree to uphold the Guardian-Host Code of Conduct. I understand my ID document is strictly for private admin review.
+          </span>
+        </label>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded border border-outline-variant font-label text-label-lg text-on-surface">Save Draft</button>
+          <button data-component-id="button-cta" data-component-type="button" data-component-variant="secondary" type="submit" class="px-gutter-md sm:px-gutter-lg py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-md sm:text-label-lg whitespace-nowrap">Resubmit Application</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    function setStatus(state) {
+      const banner = document.getElementById('status-banner');
+      const title = document.getElementById('status-title');
+      const desc = document.getElementById('status-desc');
+      banner.className = 'rounded-xl border p-gutter-lg flex items-start gap-gutter-md';
+      if (state === 'approved') {
+        banner.classList.add('border-verified', 'bg-verified-container', 'text-on-verified-container');
+        title.textContent = 'Application Status: Approved — Verified Guardian-Host';
+        desc.textContent = 'Your verification badge is now active on your host profile and Jaipur experiences.';
+      } else if (state === 'pending') {
+        banner.classList.add('border-primary', 'bg-primary-tint', 'text-on-primary-container');
+        title.textContent = 'Application Status: Pending Admin Review';
+        desc.textContent = 'Our Trust & Safety team is reviewing your documents (typically within 24–48 hours). Verified badge is not active yet.';
+      } else if (state === 'rejected') {
+        banner.classList.add('border-sos', 'bg-sos-container', 'text-on-sos-container');
+        title.textContent = 'Application Status: Rejected';
+        desc.textContent = 'Reason: Eligibility criteria not met at this time. You may contact support for clarification.';
+      } else {
+        banner.classList.add('border-warning', 'bg-warning-container', 'text-on-warning-container');
+        title.textContent = 'Application Status: Needs Changes';
+        desc.innerHTML = '<strong>Admin Review Note:</strong> Please re-upload a clearer front photo of your government ID (edges were cropped) and list your spoken languages.';
+      }
+    }
+  </script>
+
+
+</body></html>

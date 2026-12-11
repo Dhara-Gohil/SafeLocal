@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Login / OTP &amp; Role Path — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between px-gutter-md py-gutter-lg sm:px-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Brand Bar -->
+    <header class="max-w-7xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_person</span>
+        </div>
+        <div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary block leading-none">SafeLocal</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Women-First Solo Travel • India</span>
+        </div>
+      </div>
+      <span data-component-id="badge-sos-demo" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-sos-container text-on-sos-container border border-sos whitespace-nowrap shrink-0">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">info</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">DEMO / SIMULATION MODE</span>
+      </span>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="w-full max-w-md mx-auto my-gutter-xl">
+      <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs text-center">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md-mobile sm:text-headline-md text-primary text-balance">Welcome to SafeLocal</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Explore like a local, with a local looking out for you.</p>
+        </div>
+
+        <!-- Step Switcher (Interactive Demo) -->
+        <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-surface-low rounded-md" role="tablist" aria-label="Sign-in step">
+          <button type="button" id="tab-signin" onclick="showStep(&#39;signin&#39;)" class="py-gutter-sm px-gutter-sm rounded bg-surface-lowest text-primary shadow-sm font-label text-label-md transition-colors duration-state-change">
+            1. Phone / Email
+          </button>
+          <button type="button" id="tab-otp" onclick="showStep(&#39;otp&#39;)" class="py-gutter-sm px-gutter-sm rounded text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            2. Verify OTP
+          </button>
+        </div>
+
+        <!-- Role Choice -->
+        <fieldset class="flex flex-col gap-gutter-sm">
+          <legend data-design-text-token="label-md" class="font-label text-label-md text-on-surface mb-gutter-xs">Choose your path</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="traveller" checked class="sr-only peer">
+              <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md border border-outline-variant p-gutter-md bg-surface-lowest peer-checked:border-primary peer-checked:bg-primary-tint transition-colors duration-state-change flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="material-symbols-outlined text-[20px] text-primary">luggage</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Traveller</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Book verified experiences &amp; safety tools</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="role" value="host" class="sr-only peer">
+              <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-md border border-outline-variant p-gutter-md bg-surface-lowest peer-checked:border-primary peer-checked:bg-primary-tint transition-colors duration-state-change flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="material-symbols-outlined text-[20px] text-verified">verified_user</span>
+                  <span class="w-2.5 h-2.5 rounded-full border border-outline"></span>
+                </div>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Apply as Guardian-Host</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Host walks &amp; support solo women</span>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Step 1: Phone / Email Sign-in -->
+        <form id="panel-signin" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); validateSignin();">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Mobile number (+91) or email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">smartphone</span>
+              <input id="contact-input" type="text" value="+91 98290 ••412" placeholder="+91 98XXX XXXXX or you@domain.in" aria-describedby="contact-hint contact-error" class="w-full rounded bg-surface-lowest border border-outline-variant pl-10 pr-gutter-md py-gutter-sm text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+            <span id="contact-hint" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Your contact is never shown publicly on your profile.</span>
+            <span id="contact-error" role="alert" data-design-text-token="label-md" class="hidden font-label text-label-md text-sos">Please enter a valid 10-digit Indian mobile number or email address.</span>
+          </label>
+
+          <!-- Inline Error Demo Toggle -->
+          <div class="rounded-md bg-sos-container border border-sos p-gutter-sm flex items-start gap-gutter-sm" id="inline-error-sample">
+            <span class="material-symbols-outlined text-[18px] text-sos shrink-0 mt-0.5" aria-hidden="true">error</span>
+            <div class="flex-1">
+              <p data-design-text-token="label-md" class="font-label text-label-md text-on-sos-container">Inline validation example</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-sos-container">OTP expired after 3 minutes. Request a fresh 6-digit code to continue.</p>
+            </div>
+          </div>
+
+          <button data-component-id="button-cta" data-component-type="button" data-component-variant="secondary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-12 rounded bg-secondary text-on-secondary hover:opacity-90 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Send 6-Digit OTP</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Step 2: OTP Verification (Toggleable) -->
+        <form id="panel-otp" class="hidden flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Enter 6-digit OTP</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Sent to <span class="font-mono text-mono-md text-on-surface">+91 ••••• ••412</span></p>
+          </div>
+          <div class="grid grid-cols-6 gap-gutter-sm">
+            <input type="text" maxlength="1" value="4" aria-label="OTP digit 1" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <input type="text" maxlength="1" value="8" aria-label="OTP digit 2" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <input type="text" maxlength="1" value="2" aria-label="OTP digit 3" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <input type="text" maxlength="1" value="9" aria-label="OTP digit 4" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <input type="text" maxlength="1" value="1" aria-label="OTP digit 5" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+            <input type="text" maxlength="1" value="6" aria-label="OTP digit 6" class="text-center font-mono text-title-lg rounded bg-surface-lowest border border-outline-variant py-gutter-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Resend in <span class="font-mono text-mono-md">00:42</span></span>
+            <button type="button" class="font-label text-label-md text-primary underline">Change number</button>
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-12 rounded bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Verify &amp; Continue</span>
+          </button>
+        </form>
+
+        <!-- Terms & Privacy -->
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center border-t border-outline-variant pt-gutter-md">
+          By continuing, you agree to SafeLocal&#39;s
+          <a href="#terms" class="text-primary underline font-medium">Community Safety Terms</a> and
+          <a href="#privacy" class="text-primary underline font-medium">Privacy Policy</a>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="max-w-7xl w-full mx-auto text-center">
+      <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+        Demo workflow only — not a substitute for 112 or emergency services.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    function showStep(step) {
+      const signinPanel = document.getElementById('panel-signin');
+      const otpPanel = document.getElementById('panel-otp');
+      const tabSignin = document.getElementById('tab-signin');
+      const tabOtp = document.getElementById('tab-otp');
+      if (step === 'otp') {
+        signinPanel.classList.add('hidden');
+        otpPanel.classList.remove('hidden');
+        otpPanel.classList.add('flex');
+        tabOtp.classList.add('bg-surface-lowest', 'text-primary', 'shadow-sm');
+        tabOtp.classList.remove('text-on-surface-variant');
+        tabSignin.classList.remove('bg-surface-lowest', 'text-primary', 'shadow-sm');
+        tabSignin.classList.add('text-on-surface-variant');
+      } else {
+        otpPanel.classList.add('hidden');
+        otpPanel.classList.remove('flex');
+        signinPanel.classList.remove('hidden');
+        tabSignin.classList.add('bg-surface-lowest', 'text-primary', 'shadow-sm');
+        tabSignin.classList.remove('text-on-surface-variant');
+        tabOtp.classList.remove('bg-surface-lowest', 'text-primary', 'shadow-sm');
+        tabOtp.classList.add('text-on-surface-variant');
+      }
+    }
+    function validateSignin() {
+      const val = document.getElementById('contact-input').value.trim();
+      const err = document.getElementById('contact-error');
+      if (!val || val.length < 5) {
+        err.classList.remove('hidden');
+      } else {
+        err.classList.add('hidden');
+        showStep('otp');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11. Admin Host Verification — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (Shared Admin Shell) -->
+    <aside class="lg:w-64 bg-primary text-on-primary lg:min-h-[1024px] shrink-0 flex flex-col justify-between" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">admin_panel_settings</span>
+            <div>
+              <span class="font-headline text-title-md block leading-none">SafeLocal Admin</span>
+              <span class="font-label text-label-sm opacity-80">Trust &amp; Safety Console</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Toggle admin menu" onclick="document.getElementById(&#39;admin-nav&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden p-gutter-xs rounded border border-on-primary/30">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+        </div>
+
+        <nav id="admin-nav" class="hidden lg:flex flex-col gap-gutter-xs" aria-label="Admin navigation">
+          <a href="#verification" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-on-primary/15 font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">verified_user</span>
+            <span>Host Verification</span>
+          </a>
+          <a href="#moderation" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded hover:bg-on-primary/10 font-label text-label-lg opacity-85">
+            <span class="material-symbols-outlined text-[20px]">flag</span>
+            <span>Reports &amp; Moderation</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-gutter-lg border-t border-on-primary/15">
+        <p class="font-label text-label-sm opacity-80">Private Admin Access — All document views and decisions are logged.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content + Detail Drawer -->
+    <main class="flex-1 p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-primary">Host Verification Queue</h1>
+        <p class="font-body text-body-md text-on-surface-variant">Review Guardian-Host applications, inspect private IDs, and log verification decisions.</p>
+      </div>
+
+      <!-- 6 KPI Cards -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-gutter-md" aria-label="Platform metrics">
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Users</span>
+          <span class="font-headline text-headline-md text-primary tabular-nums">2,418</span>
+        </div>
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Pending Apps</span>
+          <span class="font-headline text-headline-md text-warning tabular-nums">14</span>
+        </div>
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Experiences</span>
+          <span class="font-headline text-headline-md text-primary tabular-nums">86</span>
+        </div>
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Bookings</span>
+          <span class="font-headline text-headline-md text-primary tabular-nums">412</span>
+        </div>
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Open Reports</span>
+          <span class="font-headline text-headline-md text-sos tabular-nums">3</span>
+        </div>
+        <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md">
+          <span class="font-label text-label-sm text-on-surface-variant block">Demo SOS</span>
+          <span class="font-headline text-headline-md text-sos tabular-nums">1</span>
+        </div>
+      </section>
+
+      <!-- Filterable Table + Detail Drawer Split -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Applications Table -->
+        <section class="xl:col-span-7 bg-surface-lowest border border-outline-variant rounded-xl overflow-hidden">
+          <div class="p-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">All (4)</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-low text-on-surface font-label text-label-sm">Pending</button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-low text-on-surface font-label text-label-sm">Needs Changes</button>
+            </div>
+            <input type="search" placeholder="Filter by city or name..." class="rounded bg-surface-lowest border border-outline-variant px-gutter-sm py-gutter-xs text-body-md">
+          </div>
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Applicant</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">City</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Status</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Submitted</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="bg-primary-tint" aria-selected="true">
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface font-semibold">Sunita Shekhawat</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">Jaipur</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pending</span></td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Dec 10</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface font-medium">Nandini Joshi</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">Jaipur</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-high text-on-surface font-label text-label-sm">Needs Changes</span></td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Dec 09</td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface font-medium">Meera Rathore</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">Jaipur</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">Approved</span></td>
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Dec 04</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Detail Drawer -->
+        <aside class="xl:col-span-5 bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between border-b border-outline-variant pb-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-lg text-primary">Sunita Shekhawat</h2>
+              <p class="font-body text-body-md text-on-surface-variant">Jaipur • English, Hindi • Applied Dec 10</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Pending</span>
+          </div>
+
+          <!-- Protected ID Viewer -->
+          <div class="rounded-lg border border-primary bg-primary-tint p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary">
+                <span class="material-symbols-outlined text-[16px]">lock</span>
+                <span>Private Admin Access — Logged</span>
+              </span>
+              <span class="font-mono text-mono-md text-on-surface-variant">ID-REF #8841</span>
+            </div>
+            <div class="rounded bg-surface-lowest border border-outline-variant p-gutter-md text-center">
+              <span class="material-symbols-outlined text-[28px] text-primary">badge</span>
+              <p class="font-label text-label-md text-on-surface">Protected Government ID Preview (Watermarked)</p>
+              <p class="font-body text-body-md text-on-surface-variant">Raw document URL is never exposed.</p>
+            </div>
+          </div>
+
+          <!-- Mandatory Decision Reason -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Decision Reason (Mandatory)</span>
+            <textarea rows="2" placeholder="Enter verification note for audit log..." class="rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">ID matches applicant name and Jaipur local address.</textarea>
+          </label>
+
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded bg-verified text-on-verified font-label text-label-md">Approve</button>
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded bg-warning-container text-on-warning-container border border-warning font-label text-label-md">Request Changes</button>
+            <button type="button" class="py-gutter-sm px-gutter-sm rounded bg-sos text-on-sos font-label text-label-md">Reject</button>
+          </div>
+
+          <!-- Audit Log -->
+          <div class="border-t border-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-md text-on-surface">Audit Log</h3>
+            <p class="font-mono text-mono-md text-on-surface-variant">10 Dec 14:20 • Admin_PriyaV viewed protected ID</p>
+            <p class="font-mono text-mono-md text-on-surface-variant">10 Dec 09:15 • Application submitted</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

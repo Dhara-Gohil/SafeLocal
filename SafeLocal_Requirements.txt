@@ -1,0 +1,546 @@
+================================================================================
+SAFELOCAL - PROJECT REQUIREMENTS SPECIFICATION (PLAIN TEXT)
+================================================================================
+Source Document : SafeLocal_BRD_SRS_Requirements.docx
+Product         : SafeLocal (Women-first solo travel platform)
+Document Type   : Combined BRD + SRS + MVP Acceptance Baseline
+Project Objective: Portfolio project - credible, functional full-stack simulation
+Target Solution : Responsive web application for travellers, guardian-hosts, and admin panel
+Version         : 1.0 (11 December 2026)
+Status          : Draft - stakeholder decisions and validation still required
+Source Concept  : Top 3 Hackathon Ideas.pdf, SafeLocal section (pages 1-9)
+
+HOW TO READ THIS DOCUMENT
+- Source-derived: Requirements/ideas explicitly described in the SafeLocal concept.
+- Proposed      : Practical requirements added for buildability, testability, safety.
+- Assumption/TBD: Decisions not yet confirmed by the product owner (not approved scope).
+- Priority      : Must (MVP required) | Should (after core works) | Could (later) | Out (excluded).
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+SafeLocal is a women-first solo travel platform connecting women travellers with
+verified local women. A local woman may act as a paid experience host and, when
+available, as a nearby guardian contact. Travellers can discover and book local
+experiences, plan a trip with AI assistance, use safety-oriented tools, and
+trigger a controlled SOS workflow that shares location with designated test
+guardians and emergency contacts.
+
+For this portfolio release, the target is a working full-stack application
+(real authentication, persisted data, role-based access, booking workflows,
+host verification states, and AI trip-planning integration).
+
+CRITICAL BOUNDARY: Emergency handling MUST be clearly labelled as a
+demonstration workflow and MUST NOT be represented as a substitute for police,
+emergency services, or a staffed response centre.
+
+================================================================================
+2. PRODUCT VISION & BUSINESS CONTEXT
+================================================================================
+Vision: "Explore like a local, with a local looking out for you."
+
+Problem Statement:
+- Travellers may feel unsafe/unsupported in unfamiliar places and lack local contacts.
+- Travellers struggle to discover trustworthy local experiences beyond tourist traps.
+- Meeting an unknown guide feels risky when identity/reputation/accountability are unclear.
+- Local women with useful knowledge and skills want flexible earning opportunities.
+
+Proposed Solution:
+Dual guardian-host model: verified local women publish paid experiences and may
+opt in to receive nearby safety alerts. Travellers build familiarity with hosts
+through experiences, though guardian availability and response are never guaranteed.
+
+Business Objectives & Portfolio Success Evidence:
+1. Validate core value proposition : Traveller finds relevant experience and sees host trust status.
+2. Enable local women to participate : Host applies, passes admin review, publishes experience, manages availability.
+3. Demonstrate safety-support journey : Traveller triggers and resolves controlled SOS simulation with visible states & audit history.
+4. Make trip planning useful        : AI produces structured itinerary from constraints and references available in-app experiences.
+5. Demonstrate secure engineering   : Auth, role permissions, consent, validation, privacy controls, and test coverage implemented.
+
+Proposed Success Measures (numeric targets TBD after usability testing):
+- Core task completion: Test users complete sign-up, browse, booking, and host onboarding unassisted.
+- Booking integrity   : Booking status and availability remain consistent across refreshes/retries.
+- SOS reliability     : Test alerts follow defined state transitions without leaking location.
+- AI usefulness       : Plans respect city, dates, interests, budget, and disclose limitations.
+- Quality             : Zero unresolved critical/high defects in the agreed MVP test suite.
+
+================================================================================
+3. SCOPE
+================================================================================
+3.1 IN SCOPE - FUNCTIONAL MVP
+- Identity & access  : Phone/email sign-in (TBD), profiles, traveller/host/admin roles, RBAC.
+- Traveller home     : Explore entry, safety tools entry, trip context, nearby guardian availability (demo/test data).
+- Experiences        : Browse, search/filter, details, host profile, ratings/reviews, booking request & status.
+- Host onboarding    : Application form, protected ID upload (test env), verification status, admin approve/reject.
+- Host workspace     : Create/edit experiences, manage bookings, toggle guardian availability, receive test SOS.
+- AI trip planner    : Collect constraints, generate day-by-day itinerary, suggest eligible in-app experiences.
+- SOS demonstration  : Long-press/confirm trigger, create alert, authorized location share, guardian accept/reject, escalation timer sim, resolve as safe.
+- Emergency contacts : Add/edit/remove contacts with consent/validation (controlled test delivery only).
+- Admin panel        : Review host applications, manage reports, view users/experiences/bookings, inspect SOS records.
+- Trust & moderation : Verification badges, review/report/block flows, basic moderation states.
+
+3.2 SHOULD / LATER SCOPE
+- Check-in timer with missed check-in reminder and configurable escalation.
+- Live location streaming during active consented SOS with clear stop/expiry controls.
+- Nearby police stations, hospitals, and official helpline info (sourced/maintained responsibly).
+- Group experiences, host-to-traveller ratings, richer moderation tools.
+- Local-language assistant and translation.
+- Story trails (text/audio stories discovered near a location).
+- Safe-route visualization based on timestamped data (do not imply objective safety).
+
+3.3 OUT OF SCOPE FOR PORTFOLIO MVP
+- Guaranteed emergency-response service or promise that a guardian will arrive.
+- Direct integration with government emergency dispatch or 112 control room.
+- Police background-check integration (unless verified, lawful provider selected).
+- Insurance, legal guarantees, physical security services, or 24/7 staffed ops.
+- Production-grade nationwide launch, multi-city ops, commercial marketplace settlement.
+- Offline SOS over SMS, smartwatch triggers, voice-activated SOS, automated dispatch.
+- Automated face recognition as a final identity decision (human admin review required).
+
+3.4 SCOPE GUARDRAIL
+Do not add features merely because they appear in the concept. Every feature
+must have a user, problem, business rule, testable acceptance criterion, and owner.
+
+================================================================================
+4. STAKEHOLDERS, ROLES & PERSONAS
+================================================================================
+Actors & Access Boundaries:
+- Traveller       : Discover/book experiences, plan trips, manage contacts, use safety tools, submit reviews/reports.
+                    Access: Own profile, contacts, bookings, reviews, and own SOS sessions.
+- Guardian-host   : Apply for verification, publish experiences, manage bookings, toggle guardian availability, respond to alerts.
+                    Access: Own host profile & experiences; sees only alerts assigned to her.
+- Admin / verifier: Review ID applications, approve/reject hosts, moderate reports, manage records, audit actions.
+                    Access: Privileged; sensitive document access must be limited and logged.
+- System services : Send OTP/notifications, store files, calculate matching candidates, call AI/maps providers.
+                    Access: Service-to-service only; secrets never exposed to clients.
+
+Role Model Decision (Proposed):
+One account may have traveller capabilities and, after separate host application
+and approval, host capabilities. Admin is a separately granted privileged role.
+(Confirm whether a host may also book experiences as a traveller.)
+
+Personas (Illustrative - validate with target users):
+- Solo traveller  : Travelling alone in unfamiliar city; needs trusted experiences, clear host info, planning, reachable support, location control.
+- Guardian-host   : Local woman with skills/connections; needs simple onboarding, transparent verification, flexible availability, safe boundaries.
+- Admin / verifier: Platform operator; needs review queue, evidence, decision history, reporting tools, audit trail, escalation procedures.
+
+================================================================================
+5. KEY USER JOURNEYS
+================================================================================
+5.1 Traveller Journey
+1. Register/sign in and complete minimum profile.
+2. Review privacy/location permissions; add emergency contacts if using safety features.
+3. Select destination & dates; optionally enter interests, budget, preferences.
+4. Browse experiences or request an AI-generated itinerary.
+5. Open experience; review host verification, location, inclusions, price, duration, cancellation terms.
+6. Submit booking request and receive status updates.
+7. Use safety tools when needed; trigger clearly labelled SOS test/demo workflow.
+8. Resolve alert, review host, or report an issue.
+
+5.2 Host Journey
+1. Register and select host application path.
+2. Complete profile, city, languages, bio, and required identity evidence.
+3. Submit application and view Pending status.
+4. Admin approves or rejects with reason; host is notified.
+5. Approved host creates experience (schedule, price, duration, meeting point, description, photos).
+6. Host manages booking requests and toggles guardian availability.
+7. On assigned SOS demo alert, host reviews limited details and accepts or declines.
+8. Host completes bookings and may respond to reviews/reports per moderation rules.
+
+5.3 Admin Journey
+1. Sign in using privileged access.
+2. Open pending host applications and inspect submitted evidence.
+3. Approve, reject, or request resubmission with a reason.
+4. Review reports and take documented action (warn, hide content, suspend, close).
+5. Inspect booking and SOS simulation records when investigating complaints.
+6. All privileged actions are recorded in an audit log.
+
+================================================================================
+6. FUNCTIONAL REQUIREMENTS
+================================================================================
+--------------------------------------------------------------------------------
+6.1 Authentication, Profile & Permissions
+--------------------------------------------------------------------------------
+[FR-001] (Must)   Register and sign in using the selected authentication method.
+                  Verify: Valid user signs in; invalid/expired credentials rejected.
+[FR-002] (Must)   Support Traveller and Guardian-host roles; Admin granted separately.
+                  Verify: A user cannot grant herself admin access.
+[FR-003] (Must)   View and update permitted profile fields.
+                  Verify: Changes persist and validation errors are displayed.
+[FR-004] (Must)   Request location permission only when required and explain purpose.
+                  Verify: User can deny permission and still use non-location features.
+[FR-005] (Must)   Provide sign-out and session-expiry handling.
+                  Verify: Protected screens and APIs reject expired/invalid sessions.
+[FR-006] (Must)   Enforce authorization on backend, not only by hiding UI controls.
+                  Verify: Cross-role API access tests return unauthorized/forbidden.
+
+--------------------------------------------------------------------------------
+6.2 Traveller Experience Discovery & Booking
+--------------------------------------------------------------------------------
+[FR-010] (Must)   List published experiences available for selected city/date.
+                  Verify: Only approved hosts' published experiences appear.
+[FR-011] (Must)   Support filters for city, interest/category, price, and duration.
+                  Verify: Results reflect all selected filters.
+[FR-012] (Must)   Display experience details: host profile, verification, reviews, meeting point, price, duration, photos.
+                  Verify: Required fields are visible before booking.
+[FR-013] (Must)   Allow traveller to submit a booking request for an available experience.
+                  Verify: Booking record created with unique ID and initial status.
+[FR-014] (Must)   Prevent or flag conflicting bookings per host availability rules.
+                  Verify: Concurrent booking tests do not silently overbook capacity.
+[FR-015] (Must)   Show booking status and status history to traveller and host.
+                  Verify: Both parties see consistent status.
+[FR-016] (Must)   Support cancellation according to configurable cancellation rules.
+                  Verify: Cancellation reason, timestamp, and resulting status recorded.
+[FR-017] (Should) Support post-experience reviews and ratings.
+                  Verify: Only eligible completed bookings reviewed; duplicates blocked.
+[FR-018] (Could)  Support group bookings and two-way ratings.
+                  Verify: Deferred until core booking flow is stable.
+
+--------------------------------------------------------------------------------
+6.3 Host Onboarding & Experience Management
+--------------------------------------------------------------------------------
+[FR-020] (Must)   Allow user to submit host application with profile fields & ID evidence.
+                  Verify: Stored as pending; evidence is not publicly accessible.
+[FR-021] (Must)   Show verification status: Pending, Approved, Rejected (opt: Needs changes).
+                  Verify: Status and reviewer reason are visible to applicant.
+[FR-022] (Must)   Only approved hosts can publish experiences and opt in to guardian availability.
+                  Verify: Unapproved host cannot publish or receive guardian assignments.
+[FR-023] (Must)   Allow approved hosts to create, edit, unpublish, and manage experiences.
+                  Verify: Required fields and schedule validations are enforced.
+[FR-024] (Must)   Allow hosts to manage booking requests.
+                  Verify: Allowed status transitions are enforced.
+[FR-025] (Must)   Allow hosts to toggle guardian availability and update last-active status.
+                  Verify: Unavailable or stale hosts are excluded from matching.
+[FR-026] (Should) Support host capacity, blackout dates, and booking schedule management.
+                  Verify: Unavailable slots cannot be booked.
+
+--------------------------------------------------------------------------------
+6.4 Trust, Reports & Moderation
+--------------------------------------------------------------------------------
+[FR-030] (Must)   Display verification status and defined trust badges on host profiles.
+                  Verify: Badge based on recorded criteria; cannot be self-assigned.
+[FR-031] (Must)   Allow traveller or host to report a user, experience, or interaction.
+                  Verify: Report includes category, description, timestamp, target reference.
+[FR-032] (Must)   Allow a user to block another user.
+                  Verify: Blocked users cannot initiate supported interactions with blocker.
+[FR-033] (Must)   Provide admins with a report queue and resolution states.
+                  Verify: Each action records actor, reason, and timestamp.
+[FR-034] (Should) Support trust badges for completed experience count & verified guardian responses.
+                  Verify: Badge rules are transparent and auditable.
+
+--------------------------------------------------------------------------------
+6.5 SOS & Safety-Support Workflow
+--------------------------------------------------------------------------------
+CRITICAL SAFETY BOUNDARY: Do NOT claim the app can call, dispatch, or integrate
+with 112 unless an authorized, verified integration exists. A safe demo may
+display an informational message about official emergency numbers, without
+clickable `tel:112` links that could trigger accidental real calls. Guardian
+matching is not a substitute for emergency services.
+
+[FR-040] (Must)   Initiate SOS demo workflow via deliberate, clearly explained action.
+                  Verify: Accidental tap reduced (long-press/confirm); test mode visibly labelled.
+[FR-041] (Must)   On initiation, create alert with traveller, start time, status, latest permitted location.
+                  Verify: Alert appears in traveller's active SOS screen.
+[FR-042] (Must)   Identify up to 3 eligible, available guardian-hosts nearest traveller (test rules).
+                  Verify: Only approved, opted-in, recently active hosts are considered.
+[FR-043] (Must)   Notify assigned guardians and show accept/decline actions.
+                  Verify: Only assigned guardians can respond to that alert.
+[FR-044] (Must)   Allow guardian to accept alert; show traveller accepted guardian's basic profile/status.
+                  Verify: Acceptance is atomic; duplicate acceptance prevented/handled.
+[FR-045] (Must)   Run configurable escalation timer and show next step if no guardian accepts.
+                  Verify: Timeout is testable; UI clearly states this is not emergency dispatch.
+[FR-046] (Must)   Allow traveller to mark alert resolved / "I'm safe".
+                  Verify: Alert status and resolved timestamp are stored.
+[FR-047] (Must)   Share location only with authorized recipients during active session; stop on resolve/expiry.
+                  Verify: Access denied after closure; expiry enforced server-side.
+[FR-048] (Must)   Record alert events for audit and debugging.
+                  Verify: Creation, notification, acceptance, escalation, resolution timestamped.
+[FR-049] (Should) Support a check-in timer and missed-check-in workflow.
+                  Verify: Reminder and escalation behavior is configurable and tested.
+[FR-050] (Should) Show relevant emergency contacts and verified official help information.
+                  Verify: Source, jurisdiction, and last-reviewed date are displayed.
+
+--------------------------------------------------------------------------------
+6.6 AI Trip Planner
+--------------------------------------------------------------------------------
+[FR-060] (Must)   Collect destination, dates/duration, budget, interests, preferences before generating.
+                  Verify: Required inputs validated; user can edit them.
+[FR-061] (Must)   Generate a day-by-day itinerary using provided constraints.
+                  Verify: Response structured by day with clear explanation of assumptions.
+[FR-062] (Must)   Recommend in-app experiences only when matching eligible records exist.
+                  Verify: AI cannot invent a bookable host or experience.
+[FR-063] (Should) Allow user to regenerate or edit trip preferences.
+                  Verify: Updated plan reflects changed inputs.
+[FR-064] (Must)   Disclose that AI-generated travel/safety info may be incomplete or inaccurate.
+                  Verify: Disclaimer visible near generated content.
+[FR-065] (Could)  Support multilingual prompts or translation.
+                  Verify: Language support explicitly configured and tested.
+
+--------------------------------------------------------------------------------
+6.7 Emergency Contacts & Notifications
+--------------------------------------------------------------------------------
+[FR-070] (Must)   Allow traveller to add, edit, and remove emergency contacts.
+                  Verify: Contact data validated and visible only to authorized users.
+[FR-071] (Must)   Send in-app/push notifications for booking and SOS events where supported.
+                  Verify: Delivery status/failure handled without silently losing event.
+[FR-072] (Should) Use SMS/email fallback in test env after provider & consent decisions approved.
+                  Verify: No real message sent without explicit configuration and consent.
+
+--------------------------------------------------------------------------------
+6.8 Admin Panel
+--------------------------------------------------------------------------------
+[FR-080] (Must)   Provide secure admin sign-in and role-protected routes.
+                  Verify: Non-admin users cannot access admin APIs or data.
+[FR-081] (Must)   List, filter, and inspect pending host applications.
+                  Verify: Admin can review evidence through protected access.
+[FR-082] (Must)   Approve, reject, or request changes to an application with a reason.
+                  Verify: Decision, reviewer, and timestamp are stored.
+[FR-083] (Must)   Manage user reports and record moderation outcomes.
+                  Verify: Every action is auditable.
+[FR-084] (Should) View high-level users, experiences, bookings, and SOS demo records.
+                  Verify: Sensitive data is masked unless required for the task.
+
+================================================================================
+7. BUSINESS RULES
+================================================================================
+[BR-001] Only an admin-approved host can publish experiences or receive guardian assignments.
+[BR-002] Guardian availability is opt-in, toggleable anytime, and not a promise of response.
+[BR-003] Only active, recently updated, and eligible hosts are candidates for guardian matching.
+[BR-004] SOS alert lifecycle: Created -> Notifying -> Accepted / Escalated -> Resolved or Closed.
+[BR-005] Only initiating traveller and authorized services/assigned recipients can access live location.
+[BR-006] Location sharing ends when alert is resolved or configured expiry is reached.
+[BR-007] Only eligible completed bookings can create a review.
+[BR-008] Booking status changes must follow an allowed transition map; arbitrary edits prohibited.
+[BR-009] Verification badges are system/admin controlled and backed by explicit criteria.
+[BR-010] AI output is advisory; cannot create fake hosts, guarantee safe routes, or override rules.
+[BR-011] Identity documents are private, access-controlled, and retained per documented policy.
+[BR-012] Product must clearly distinguish a demo alert workflow from actual emergency-response service.
+
+================================================================================
+8. NON-FUNCTIONAL REQUIREMENTS (NFRs)
+================================================================================
+- Security       : Established auth; backend authorization; secure secrets; input validation;
+                   rate limiting; protected file access; audit privileged actions.
+- Privacy        : Collect minimum personal data; explain location use; explicit permission;
+                   limit sharing by purpose/duration; account/data deletion workflow.
+- Performance    : Responsive common screens under normal test conditions (targets TBD).
+- Availability   : Graceful error states for unavailable APIs, AI outages, notification failures.
+- Reliability    : Idempotent booking and SOS state transitions; protect against duplicates.
+- Usability      : Responsive web (mobile-first and desktop), clear language, accessible controls, visible status,
+                   low-friction emergency interaction, confirmation for destructive actions.
+- Compatibility  : Define supported desktop and mobile web browser versions before release; test across viewports.
+- Scalability    : Separate logic from UI; indexed geo queries; pagination; avoid loading all records.
+- Maintainability: Modular code, consistent naming, API contracts, env config, logging, automated tests.
+- Observability  : Capture errors and state transitions without logging OTPs, ID docs, or precise location.
+- Localization   : Design text, dates, and currency formats for future Indian languages.
+
+================================================================================
+9. CONCEPTUAL DATA MODEL & VALIDATION
+================================================================================
+Logical Entities (adaptable to selected database):
+- Users             : id, name, phone/email, role flags, photoUrl, createdAt, updatedAt, accountStatus
+                      (User-owned fields; roles controlled server-side)
+- Hosts             : userId, city, bio, languages, verificationStatus, privateDocumentRefs, badges,
+                      ratingSummary, guardianAvailable, location, lastSeen
+                      (Identity evidence private; public profile excludes document URLs)
+- Experiences       : id, hostId, title, description, category, price, currency, duration, meetingPoint,
+                      photos, capacity, schedule, status (Only approved host may publish)
+- Bookings          : id, experienceId, travellerId, hostId, date/time, amount, status, cancellationReason, createdAt
+- SOS Alerts        : id, travellerId, status, startedAt, latestLocation, notifiedGuardianIds, acceptedBy,
+                      resolvedAt, expiresAt (Location tightly restricted; separate event history recommended)
+- Safety Reports    : id, reporterId, location, type, description, createdAt, moderationStatus
+                      (Do not present crowd reports as verified facts without moderation/context)
+- Emergency Contacts: id, travellerId, name, relationship, contactValue, consent/status
+- Reviews           : id, bookingId, reviewerId, revieweeId, rating, comment, createdAt, moderationStatus
+- Host Applications : id, userId, submittedAt, status, reviewerId, decisionReason, documentRefs
+- Audit Events      : id, actorId, action, targetType, targetId, timestamp, metadata (No secrets/sensitive payloads)
+
+Data Validation Rules:
+- All IDs must be unique and stable.
+- Prices must be non-negative with explicit currency (INR for initial India-focused prototype).
+- Experience dates, times, duration, and capacity must be validated.
+- Location values must include coordinates and displayable address/place label where available.
+- Host verification, booking, and SOS statuses must use controlled enums.
+- Sensitive docs: private object storage + short-lived authorized access, never public URLs.
+- Define retention and deletion rules before storing real identity documents or location histories.
+
+================================================================================
+10. INTEGRATIONS & TECHNICAL CONSIDERATIONS (PROPOSED STACK)
+================================================================================
+- Web Application   : React + Vite + TypeScript + Tailwind CSS + shadcn/ui (Traveller, Host, Admin)
+- Authentication    : Firebase Auth (Email/password + email verification; optional test-only OTP UI simulation)
+- Database          : Cloud Firestore (real-time listeners, mandatory security rules & composite indexes)
+- Backend Logic     : Firebase Cloud Functions v2 / Node.js 22 (matching, booking transactions, AI proxy, admin ops)
+- Notifications     : In-app real-time notifications + Web Push (Firebase Cloud Messaging, best-effort; persist events)
+- SMS Fallback      : Twilio or MSG91 (optional; test credentials & explicit consent; TBD)
+- Maps              : Google Maps SDK / Directions API (key restrictions, billing limits, attribution)
+- Nearby Search     : GeoFire / geohash queries (define radius, freshness window, fallback)
+- AI                : Claude or Gemini API (via backend; validate structured output, rate-limit)
+- Storage           : Firebase Storage (private rules for ID evidence; controlled for experience images)
+
+================================================================================
+11. UX & SCREEN INVENTORY (RESPONSIVE WEB - ALL MUST-HAVE FOR MVP)
+================================================================================
+1. Login / OTP                 (Both)     : Sign-in, role/application path, terms/privacy links, error states.
+2. Traveller home              (Traveller): Explore, safety entry, current location state, guardian disclaimer.
+3. SOS active (demo)           (Traveller): Alert state, recipient status, location indicator, cancel/resolve, disclaimer.
+4. Explore experiences         (Traveller): Cards, city/category/price/duration filters, empty/loading/error states.
+5. Experience details + booking(Traveller): Host profile, verification, reviews, meeting point, price, schedule, terms.
+6. AI trip planner             (Traveller): Input form/chat, day-by-day plan, matched experiences, edit/regen, disclaimer.
+7. Host dashboard              (Host)     : Verification state, experience mgmt, bookings, guardian toggle, test SOS inbox.
+8. Host application            (Host)     : Profile fields, document upload, consent, pending/rejected/approved state.
+9. Create/edit experience      (Host)     : Title, category, description, price, duration, schedule, capacity, meeting point, photos.
+10. Emergency contacts         (Traveller): Add/edit/remove contacts, validation, privacy explanation.
+11. Admin verification         (Admin)    : Pending apps, protected evidence review, approve/reject/request changes + reason.
+12. Admin reports              (Admin)    : Report queue, target details, status, moderation actions, audit trail.
+
+================================================================================
+12. SOS WORKFLOW - STATE & EXCEPTION HANDLING
+================================================================================
+- Created            : Persist alert; capture minimum permitted location/context.
+- Notifying          : Select eligible guardians, dispatch notifications, record recipients & attempts.
+- Accepted           : Atomically assign 1 guardian; notify traveller and close to other recipients.
+- No response/timeout: Move to Escalated; show instructions & official emergency options (no fake dispatch).
+- Resolved           : Stop location sharing, mark resolved, record timestamp.
+- Cancelled/false    : Allow cancel with confirmation; record reason where appropriate.
+- Network failure    : Show alert may not have reached recipients; offer retry and device emergency options.
+- Permission denied  : Explain live location unavailable; provide manual location entry or safe fallback.
+- No guardians avail : State clearly no guardian is available; never display fake nearby guardian.
+
+Note: Concept proposes 3 nearest guardians & widening radius after 2 minutes;
+treat these as configurable prototype parameters, not operational SLAs.
+
+================================================================================
+13. PRIVACY, SAFETY, SECURITY & RESPONSIBLE AI
+================================================================================
+- Collect least data needed; do not request continuous location access by default.
+- Explain what data is collected, why, who sees it, and deletion policy before consent.
+- Use precise location only for user-initiated features; show persistent sharing indicator.
+- Restrict SOS location to traveller, assigned guardian(s), and authorized backend; revoke on closure.
+- Never expose ID doc URLs, phone numbers, or emergency contacts in public profiles or logs.
+- Encrypt in transit and at rest; protect secrets and admin sessions.
+- Rate-limit login, booking, reports, and SOS initiation without unfairly blocking genuine help.
+- AI must NOT assert a route, host, or neighbourhood is safe; show data freshness/uncertainty.
+- Never use AI alone to approve identity or make high-impact safety decisions.
+- Portfolio demo must use test accounts and controlled recipients only (no real ID docs/real SOS reliance).
+
+================================================================================
+14. ERROR, EDGE & EXCEPTION SCENARIOS
+================================================================================
+- Auth OTP failure/expiry      : Retry with cooldown, actionable message, rate-limit abuse.
+- Unreadable/unsupported ID doc: Reject with reason, allow resubmission, preserve review history.
+- Host unavailable mid-booking : Revalidate availability on submission; prevent stale booking.
+- Concurrent final-slot booking: Transactional/atomic capacity check; prevent double-booking.
+- Payment not implemented      : Label booking as request/reservation only; never claim payment done.
+- SOS no eligible guardians    : Show no coverage; display configured next-step guidance.
+- SOS simultaneous acceptance  : Atomic winner; notify others of updated status.
+- SOS traveller loses network  : Show last successful update time; never imply live tracking works.
+- Location permission denied   : Disable location-dependent action or request contextually; explain limits.
+- AI timeout / malformed output: Validate schema, retry safely, show fallback; never fabricate inventory.
+- Abusive/malicious report     : Queue for review, preserve evidence/history; no auto-punishment on 1 report.
+- User deletion request        : Documented deletion/anonymization flow subject to lawful retention.
+
+================================================================================
+15. REPORTING, ANALYTICS, TESTING & DEFINITION OF DONE
+================================================================================
+Reporting & Analytics (Proposed):
+- Admin overview   : Counts of users, pending host apps, published experiences, bookings by status, open reports, demo SOS.
+- Host metrics     : Experience views/bookings, completed counts (subject to privacy).
+- Traveller history: Own bookings and own SOS demo history.
+- Operational      : Notification attempts/success/failure, AI provider errors, booking funnel.
+  (Never expose precise user movement or sensitive personal details in general analytics.)
+
+Required Test Coverage:
+- Unit       : Validation, permissions, booking/SOS state transitions, matching eligibility, AI parsing.
+- Integration: Auth provider, DB rules, storage access, notifications, AI proxy, maps/geocoding.
+- API/Sec    : Unauthenticated/cross-user access, role escalation, IDOR, rate limits, file access, data leaks.
+- End-to-End : Traveller signup->browse->book; Host apply->approve->publish; SOS demo->accept->resolve; AI plan.
+- Usability  : First-time traveller/host complete primary tasks; emergency controls clear and non-misleading.
+- Failure    : Network loss, provider outage, duplicate submits, stale location, no guardians, expired sessions, bad AI output.
+- Regression : Core flows remain functional after auth, booking, verification, or SOS changes.
+
+Definition of Done:
+1. Requirement implemented and linked to a test case.
+2. Acceptance criteria pass in agreed test environment.
+3. Backend authorization and validation implemented.
+4. Loading, empty, error, and success states present.
+5. No critical/high security or privacy defects remain open.
+6. Documentation and environment configuration updated.
+7. Feature demonstrated with test data without implying unsupported real-world safety capabilities.
+
+================================================================================
+16. SUGGESTED DELIVERY PLAN & RECOMMENDED BUILD ORDER
+================================================================================
+Milestones:
+- M0 Discovery & design : Scope, open decisions, flows, wireframes, data model, API contracts.
+- M1 Foundation         : Repo, envs, auth, roles, DB rules, app navigation, admin shell.
+- M2 Host & experiences : Host app, admin verification, experience CRUD, browse/detail screens.
+- M3 Booking            : Availability, booking requests, status transitions, cancellation, history.
+- M4 AI planner         : Input collection, backend AI integration, structured itinerary, matched experiences.
+- M5 Safety demo        : Emergency contacts, guardian availability, SOS matching, notifications, accept/escalate/resolve.
+- M6 Quality & release  : Reports/moderation, audit logs, test suite, seed data, demo script, README, deployment.
+
+Recommended Build Order:
+1. Freeze Section 18 open decisions blocking architecture/UX.
+2. Create user flow diagrams and low-fidelity wireframes.
+3. Confirm tech stack, provider costs, and environment strategy.
+4. Define DB schema, API contracts, role matrix, and state machines.
+5. Build auth & authorization before feature modules.
+6. Build host verification & experience discovery before booking.
+7. Build booking with transactional availability rules.
+8. Integrate AI via backend and ground recommendations in real DB records.
+9. Build SOS demo only after permissions, location lifecycle, audit, and failure handling are specified.
+10. Complete testing, seed data, deployment, README, and portfolio walkthrough.
+
+================================================================================
+17. RISKS, ASSUMPTIONS, DEPENDENCIES & CONSTRAINTS
+================================================================================
+- Risk (SOS misinterpretation): Mitigate with prominent demo-only messaging; no false claims.
+- Risk (Low guardian supply)   : Seed test hosts; limit demo to 1 city; show no-coverage honestly.
+- Risk (Identity data exposure): Private storage, least privilege, short-lived access, synthetic test data.
+- Risk (AI hallucination)      : Ground inventory in DB; disclaimers; schema validation; no safety guarantees.
+- Risk (API/SMS/AI cost overrun): Provider quotas, billing alerts, test keys, mock adapters.
+- Assumption: Initial prototype is India-focused and uses INR.
+- Assumption: One account can potentially hold traveller and host capabilities.
+- Dependency: Auth, map, AI, and push notification providers.
+- Constraint: Portfolio project, not an operational emergency service (test accounts/recipients only).
+
+================================================================================
+18. OPEN DECISIONS REQUIRING PRODUCT-OWNER INPUT
+================================================================================
+[OD-01] Which city is the initial demo/target market? (Open)
+[OD-02] Auth method: Email/password + email verification (plus test-only OTP UI simulation) (Decided)
+[OD-03] Can one account act as both traveller and host? Yes — dual-capable account (Decided)
+[OD-04] Is booking instant confirmation or host approval request? Host-approval booking requests (Decided)
+[OD-05] Will portfolio MVP include payment processing or booking-only? Booking/reservation-only, no real payment processing (Decided)
+[OD-06] What identity evidence is required in the prototype? (Open)
+[OD-07] Will host verification be manual/admin-reviewed only? (Open)
+[OD-08] How will SOS be demonstrated? In-app simulated notifications + real-time Firestore updates (Decided)
+[OD-09] Should location be shared only during SOS, or also during check-ins? (Open)
+[OD-10] What are the guardian matching radius and freshness rules? (Open)
+[OD-11] Which AI provider and exact itinerary output format? Gemini API via backend, structured day-by-day JSON/cards (Decided)
+[OD-12] Which languages are required for the first release? (Open)
+[OD-13] Will story trails be included in MVP or deferred? (Proposed: defer)
+[OD-14] Data retention/deletion policy for identity evidence and location? (Open)
+[OD-15] Target deployment environment and monthly budget? (Open)
+
+================================================================================
+19. TRACEABILITY MATRIX
+================================================================================
+- Discover trustworthy local experiences -> FR-010..018, FR-030 (Explore/filter/booking E2E; badge auth tests)
+- Enable local women to host             -> FR-020..026         (Host app & admin approval E2E tests)
+- Provide nearby safety support demo     -> FR-040..050         (SOS state, auth, timeout, location expiry tests)
+- Make trip planning easier              -> FR-060..065         (AI schema, constraints, grounding, failure tests)
+- Operate and moderate platform          -> FR-080..084, 031..034 (Admin role, audit, verification, moderation tests)
+- Protect users & sensitive info         -> NFR sec/priv; BR-005, 011 (Access-control, privacy, retention, security)
+
+================================================================================
+20. GLOSSARY
+================================================================================
+- Guardian-host: Verified local woman who publishes paid experiences and may opt in to nearby safety alerts.
+- Traveller    : User who discovers/books experiences and uses travel/safety features.
+- SOS demo     : Controlled workflow demonstrating alert creation, matching, notification, resolution (not dispatch).
+- MVP          : Minimum viable product - smallest coherent release validating core user journeys.
+- FR / NFR     : Functional Requirement / Non-Functional Requirement.
+- BR / RTM     : Business Rule / Requirements Traceability Matrix.
+================================================================================

@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4. Experience Details &amp; Booking — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared Traveller Portal Header -->
+    <header class="sticky top-0 z-30 bg-surface-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="#explore" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+            <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+            <span>Back to Explore</span>
+          </a>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-sos" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm sm:px-gutter-md py-gutter-sm min-h-10 rounded-full bg-sos text-on-sos hover:opacity-90 whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-[16px] sm:text-[18px]" aria-hidden="true">emergency</span>
+            <span data-design-text-token="label-md" class="font-label text-label-sm sm:text-label-md">Safety Tools / SOS Demo</span>
+          </button>
+          <div class="relative">
+            <button type="button" onclick="document.getElementById(&#39;report-menu&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Report or block menu" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-outline-variant bg-surface-lowest hover:bg-surface-low">
+              <span class="material-symbols-outlined text-[20px]">more_vert</span>
+            </button>
+            <div id="report-menu" class="hidden absolute right-0 mt-gutter-xs w-52 bg-surface-lowest border border-outline-variant rounded-md shadow-md py-gutter-xs z-40">
+              <button type="button" class="w-full text-left px-gutter-md py-gutter-sm font-label text-label-md text-sos hover:bg-surface-low flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]">flag</span>
+                <span>Report Experience</span>
+              </button>
+              <button type="button" class="w-full text-left px-gutter-md py-gutter-sm font-label text-label-md text-on-surface hover:bg-surface-low flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]">block</span>
+                <span>Block Host</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Gallery -->
+      <section class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md" aria-label="Experience photos">
+        <div class="md:col-span-8 aspect-[16/10] rounded-xl overflow-hidden bg-surface-container">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDwdVJkczikjKglBbBVFYJ9m1cXPwlk83j1CFIXJBfq0SYgPq16OqciyMCQmCAy1ZiqYegSs9cNpg8XEMDSy41YvQXn9zify8I6rBuNO0VkAvhNRDlVh03H5YLWin0KF7a3yjwr9dOUKGlzQPmQe_o3SBlzyHwACU-3hoVyRlFgP1V2ElvQA6sXHh8XxGcnNqmelqzfANOZ5kCzBb9TKK7lmiw4mnOjyyzYpfwd2VGnocK57QCB5qMoUQfW" alt="Amer Fort ramparts in morning light" class="w-full h-full object-cover">
+        </div>
+        <div class="md:col-span-4 grid grid-cols-2 md:grid-cols-1 gap-gutter-md">
+          <div class="aspect-[4/3] md:aspect-auto md:h-full rounded-xl overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC4OZ8AAg2EFAdN01V__RbilpaUAnMIQVp06hbsot7QvdS70fGAr7LFv4_HrixvXYeVm0gDBAPAzCuIajcvGd0MhNDqyHeqskXwmgsszOQSkEafsmqbZ0AOy8u9wZ_akuagczSW1hkSXUXBEgmCqc9JF9PnnebN3zh6xOEaj6gkjirlea0DHuDC4JkAGHPHqzjHaEtiQF4BKfxRzRixeepbWK6fRxB1Ne6pTpnLXRfe2zVBbqVRaUH86zO7" alt="Panna Meena ka Kund stepwell" class="w-full h-full object-cover">
+          </div>
+          <div class="aspect-[4/3] md:aspect-auto md:h-full rounded-xl overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCakDihH84sXo4oK4pd13z0_fRPSPE1i8u5ATAKR-Frag7XgDqs5_1csg_2fSYs-eL6oEVYwVgMniBaMeUkstAHQ7ArpFB-Yz9YX10h792XrSBDrSKxLXFAVivKbUmvhSi6J33GifCPb5QGDtmP_qTXxPbqbQ69I5-xx-fLqrSYKG5f8hFXqTgYL9si6X-Ra7Tru-377hrzJeaMVkrMNfh1NnJuVfFmtyRRTYc498kbQ9USDfwx9QDcDZIp" alt="Walking tour in Jaipur" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-Column Content + Sticky Booking Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Content Column -->
+        <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span data-component-id="badge-verified" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+                <span>Verified Guardian-Host</span>
+              </span>
+              <span class="font-label text-label-md text-on-surface-variant">Heritage Walks • Jaipur</span>
+              <span class="font-label text-label-md text-on-surface tabular-nums">★ 4.9 (42 reviews)</span>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-primary text-balance">Amber Fort Sunrise Heritage Walk</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Walk the quiet outer ramparts of Amer and Panna Meena ka Kund before the tour buses arrive, learning royal women&#39;s architectural history over masala chai.
+            </p>
+          </div>
+
+          <!-- Host Profile & Trust Badges -->
+          <section class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row items-start gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUfnWWscdPHN-vxJv7OGBp-lzCjTet9vVVViVtVAZnXIk9GMc3LngCVXNB71tz5GHIGgIRo2D5Xu9_qJ1KeXAAjgswTPlkniS3q2JBW8GMR888Z8SeoddXXR11ClxzkdtPJQIcXSlftKKrgA1aLaa5UreI7btrZ8ckbmcK7fSm6qa-TYE4Kemwrhgf5BOPt-N4XkrQiGtti_7hGL6k_iNP5RvO1O7wmhRe_q3f7MZr5Rxu7Q" alt="Meera Rathore portrait" class="w-16 h-16 rounded-full object-cover shrink-0 border border-outline-variant">
+            <div class="flex-1 flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Hosted by Meera Rathore</h2>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">ID &amp; Background Checked</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Architectural historian born in Jaipur. Speaks English, Hindi, and Marwari. 42 solo women travellers hosted since 2024.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-low font-label text-label-sm text-on-surface">Women-only groups (max 4)</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-low font-label text-label-sm text-on-surface">First-aid trained</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-low font-label text-label-sm text-on-surface">Masked contact until confirmed</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Meeting Point & Inclusions -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+            <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[20px]">pin_drop</span>
+                <span>Meeting Point</span>
+              </h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Suraj Pol Gate Courtyard, Amer</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Well-lit public heritage gate with Jaipur Tourism police booth nearby. Exact pin shared upon host approval.</p>
+            </div>
+
+            <div class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                <span>What&#39;s Included</span>
+              </h3>
+              <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-on-surface-variant">
+                <li>• 3-hour guided heritage walk (6:15 AM – 9:15 AM)</li>
+                <li>• Freshly brewed kulhad chai &amp; kachori stop</li>
+                <li>• Opt-in live check-in status during walk</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Reviews -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Traveller Reviews</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <article class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">Rhea Menon</span>
+                  <span class="font-label text-label-md text-on-surface-variant">Nov 2026</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-variant">“My first solo morning in Jaipur felt effortless. Meera knew every quiet courtyard and arranged a trusted auto back to my hotel.”</p>
+              </article>
+              <article class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-on-surface">Hannah Lindqvist</span>
+                  <span class="font-label text-label-md text-on-surface-variant">Oct 2026</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface-variant">“Calm pace, zero pushy vendors, and rich local history. Loved the stepwell chai stop.”</p>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sticky Booking Request Card -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-20">
+          <div data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-lowest border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-sm">
+              <div>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">₹1,450</span>
+                <span class="font-body text-body-md text-on-surface-variant"> / traveller</span>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-sm">Reservation Request</span>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Select Date</span>
+              <input type="date" value="2026-12-18" class="rounded bg-surface-lowest border border-outline-variant px-gutter-md py-gutter-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Available Time Slots</span>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <button type="button" class="py-gutter-sm px-gutter-sm rounded border-2 border-primary bg-primary-tint font-label text-label-md text-primary tabular-nums">6:15 AM</button>
+                <button type="button" class="py-gutter-sm px-gutter-sm rounded border border-outline-variant bg-surface-lowest font-label text-label-md text-on-surface tabular-nums">4:00 PM</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-low rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+              <p class="font-label text-label-md text-on-surface">Reservation request — not paid checkout</p>
+              <p class="font-body text-body-md text-on-surface-variant">No payment is charged now. Meera reviews your request and confirms within 4 hours. Free cancellation up to 24 hours before start.</p>
+            </div>
+
+            <button data-component-id="button-cta" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-12 rounded bg-secondary text-on-secondary hover:opacity-90 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Request Booking</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9. Host Dashboard — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared Guardian-Host Portal Header -->
+    <header class="sticky top-0 z-30 bg-surface-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_person</span>
+          </div>
+          <span class="font-headline text-title-lg text-primary">SafeLocal</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Guardian-Host Portal</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-gutter-lg" aria-label="Host navigation">
+          <a href="#dashboard" class="font-label text-label-lg text-primary border-b-2 border-primary py-gutter-xs">Dashboard</a>
+          <a href="#create" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-gutter-xs">My Experiences</a>
+          <a href="#application" class="font-label text-label-lg text-on-surface-variant hover:text-primary py-gutter-xs">Application Status</a>
+        </nav>
+
+        <button type="button" aria-label="Toggle navigation menu" onclick="document.getElementById(&#39;mobile-nav&#39;).classList.toggle(&#39;hidden&#39;)" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-outline-variant text-on-surface">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+      </div>
+      <div id="mobile-nav" class="hidden md:hidden border-t border-outline-variant bg-surface-lowest px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+        <a href="#dashboard" class="font-label text-label-lg text-primary py-gutter-xs">Dashboard</a>
+        <a href="#create" class="font-label text-label-lg text-on-surface-variant py-gutter-xs">My Experiences</a>
+        <a href="#application" class="font-label text-label-lg text-on-surface-variant py-gutter-xs">Application Status</a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Verification Banner -->
+      <section class="bg-verified-container border border-verified text-on-verified-container rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+          <div>
+            <h1 class="font-title text-title-md">Verified Guardian-Host — Meera Rathore (Jaipur)</h1>
+            <p class="font-body text-body-md">Your account is approved to host experiences and opt into Guardian check-in demos.</p>
+          </div>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified text-on-verified font-label text-label-sm self-start sm:self-auto">Approved</span>
+      </section>
+
+      <!-- Guardian Availability + Test SOS Inbox -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <!-- Guardian Availability Toggle -->
+        <section class="lg:col-span-5 bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-lg text-on-surface">Guardian Availability</h2>
+              <p class="font-body text-body-md text-on-surface-variant">Opt-in only, not guaranteed. Toggle on when you are available in Jaipur.</p>
+            </div>
+            <label class="inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" checked class="sr-only peer">
+              <div class="w-12 h-7 bg-surface-high rounded-full peer peer-checked:bg-verified relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-surface-lowest after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+          <div class="bg-surface-low rounded-md p-gutter-sm flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Last active</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums">Today, 09:42 AM IST</span>
+          </div>
+        </section>
+
+        <!-- Test SOS Inbox Card -->
+        <section class="lg:col-span-7 bg-surface-lowest border border-sos rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[22px] text-sos" aria-hidden="true">emergency</span>
+              <h2 class="font-title text-title-lg text-on-surface">Test SOS Inbox</h2>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-sos text-on-sos font-label text-label-sm">DEMO / SIMULATION MODE</span>
+          </div>
+          <div class="rounded-lg bg-sos-container p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-title text-title-md text-on-sos-container">Traveller Kavya N. • Bapu Bazaar (1.1 km away)</p>
+              <p class="font-body text-body-md text-on-sos-container">Demo workflow only — not a substitute for 112 or emergency services.</p>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-sos bg-surface-lowest text-sos font-label text-label-md">Decline</button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded bg-verified text-on-verified font-label text-label-md">Accept Check-in</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Booking Requests Table -->
+      <section class="bg-surface-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+        <div class="p-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-primary">Booking Requests</h2>
+          <span class="font-label text-label-md text-on-surface-variant tabular-nums">2 active requests</span>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-low border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Traveller</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Experience</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Slot</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant">Amount</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface font-medium">Kavya Nair</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">Amber Fort Sunrise Heritage Walk</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Dec 18 • 6:15 AM</td>
+                <td class="px-gutter-md py-gutter-md font-label text-label-lg text-primary tabular-nums">₹1,450</td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-verified text-on-verified font-label text-label-sm">Approve</button>
+                    <button type="button" class="px-gutter-sm py-gutter-xs rounded border border-outline-variant text-on-surface font-label text-label-sm">Decline</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface font-medium">Rhea Menon</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">Stepwell Architecture &amp; Courtyard Chai</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface-variant tabular-nums">Dec 14 • 7:00 AM</td>
+                <td class="px-gutter-md py-gutter-md font-label text-label-lg text-primary tabular-nums">₹950</td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <button type="button" class="px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm">Mark Complete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- My Experiences Grid -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md-mobile text-primary">My Experiences</h2>
+          <a href="#create" class="px-gutter-md py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-md">+ Create Experience</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <article class="bg-surface-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col sm:flex-row">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDwdVJkczikjKglBbBVFYJ9m1cXPwlk83j1CFIXJBfq0SYgPq16OqciyMCQmCAy1ZiqYegSs9cNpg8XEMDSy41YvQXn9zify8I6rBuNO0VkAvhNRDlVh03H5YLWin0KF7a3yjwr9dOUKGlzQPmQe_o3SBlzyHwACU-3hoVyRlFgP1V2ElvQA6sXHh8XxGcnNqmelqzfANOZ5kCzBb9TKK7lmiw4mnOjyyzYpfwd2VGnocK57QCB5qMoUQfW" alt="Amber Fort Sunrise Heritage Walk" class="w-full sm:w-40 h-40 sm:h-auto object-cover shrink-0">
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">Published</span>
+                <h3 class="font-title text-title-md text-on-surface mt-gutter-xs">Amber Fort Sunrise Heritage Walk</h3>
+                <p class="font-body text-body-md text-on-surface-variant tabular-nums">3 hrs • ₹1,450 • Max 4</p>
+              </div>
+              <a href="#edit-1" class="font-label text-label-md text-primary hover:underline self-start">Edit listing →</a>
+            </div>
+          </article>
+          <article class="bg-surface-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col sm:flex-row">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC4OZ8AAg2EFAdN01V__RbilpaUAnMIQVp06hbsot7QvdS70fGAr7LFv4_HrixvXYeVm0gDBAPAzCuIajcvGd0MhNDqyHeqskXwmgsszOQSkEafsmqbZ0AOy8u9wZ_akuagczSW1hkSXUXBEgmCqc9JF9PnnebN3zh6xOEaj6gkjirlea0DHuDC4JkAGHPHqzjHaEtiQF4BKfxRzRixeepbWK6fRxB1Ne6pTpnLXRfe2zVBbqVRaUH86zO7" alt="Stepwell Architecture &amp; Courtyard Chai" class="w-full sm:w-40 h-40 sm:h-auto object-cover shrink-0">
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">Published</span>
+                <h3 class="font-title text-title-md text-on-surface mt-gutter-xs">Stepwell Architecture &amp; Courtyard Chai</h3>
+                <p class="font-body text-body-md text-on-surface-variant tabular-nums">2 hrs • ₹950 • Max 4</p>
+              </div>
+              <a href="#edit-2" class="font-label text-label-md text-primary hover:underline self-start">Edit listing →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

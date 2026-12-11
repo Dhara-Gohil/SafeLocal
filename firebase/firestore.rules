@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Users: owner can read/update safe profile fields; roles cannot be self-elevated
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && !('roles' in request.resource.data);
+      allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['roles', 'hostVerificationStatus']);
+      allow write: if isAdmin();
+    }
+
+    // Hosts public profile: readable by signed-in users; private fields live in hostApplications
+    match /hosts/{hostId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Host Applications: private to applicant & admin
+    match /hostApplications/{appId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'pending';
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Experiences: published experiences readable; writes restricted to approved hosts or backend
+    match /experiences/{expId} {
+      allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.hostId == request.auth.uid
+        && get(/databases/$(database)/documents/hosts/$(request.auth.uid)).data.verificationStatus == 'approved';
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
+    }
+
+    // Bookings: readable by traveller, host, or admin; state changes via Cloud Functions transactions
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.travellerId == request.auth.uid || resource.data.hostId == request.auth.uid));
+      allow write: if false; // Enforced via Functions v2 transactions
+    }
+
+    // Emergency Contacts: strictly private to owning traveller
+    match /users/{userId}/emergencyContacts/{contactId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // SOS Demo Alerts: deny future reads once resolved/cancelled; only traveller, assigned guardians, or admin
+    match /sosAlerts/{alertId} {
+      allow read: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.status in ['created', 'notifying', 'accepted', 'escalated'] &&
+        (resource.data.travellerId == request.auth.uid || request.auth.uid in resource.data.notifiedGuardianIds)
+      );
+      allow write: if false; // Enforced via Functions v2
+    }
+
+    // Reports & Audit Events
+    match /safetyReports/{reportId} {
+      allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow read, update: if isAdmin();
+    }
+
+    match /auditEvents/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false; // Backend Admin SDK only
+    }
+  }
+}

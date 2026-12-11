@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+frontend/dist/
+functions/lib/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+functions/.env
+
+# Firebase emulator & debug logs
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# OS & editor
+.DS_Store
+*.swp

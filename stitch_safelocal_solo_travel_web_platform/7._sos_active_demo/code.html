@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7. SOS Active (Demo) — SafeLocal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3B1F47',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F8D8FF',
+        'on-primary-container': '#2B0F37',
+        'primary-tint': '#FEEBFF',
+        'secondary': '#E05A47',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#FFEDEA',
+        'on-secondary-container': '#680200',
+        'verified': '#1F8A5B',
+        'on-verified': '#0C0C0C',
+        'verified-container': '#C0FFD7',
+        'on-verified-container': '#003921',
+        'sos': '#C92A2A',
+        'on-sos': '#FFFFFF',
+        'sos-container': '#FFDAD6',
+        'on-sos-container': '#410003',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#451A03',
+        'surface': '#FAF8F5',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F0ED',
+        'surface-container': '#ECE9E4',
+        'surface-high': '#E4E2DF',
+        'on-surface': '#1B1C1A',
+        'on-surface-variant': '#4C444D',
+        'outline': '#787078',
+        'outline-variant': '#DED9D3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Prominent SOS DEMO ACTIVE Banner -->
+    <header class="bg-sos text-on-sos border-b border-on-sos-container">
+      <div class="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">emergency</span>
+          <div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg">SOS DEMO ACTIVE</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-lowest text-sos font-label text-label-sm">DEMO / SIMULATION MODE</span>
+            </div>
+            <p class="font-body text-body-md">Demo workflow only — not a substitute for 112 or emergency services.</p>
+          </div>
+        </div>
+        <div class="font-mono text-mono-md tabular-nums bg-on-sos-container/30 px-gutter-md py-gutter-xs rounded-full self-start sm:self-auto">
+          Escalation Timer: 02:14
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- State Stepper -->
+      <section class="bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md" aria-label="SOS simulation state stepper">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Simulation Progress</h1>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+          <div class="rounded-lg bg-verified-container text-on-verified-container p-gutter-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span class="font-label text-label-md">1. Created</span>
+          </div>
+          <div class="rounded-lg bg-verified-container text-on-verified-container p-gutter-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            <span class="font-label text-label-md">2. Notifying</span>
+          </div>
+          <div class="rounded-lg bg-sos-container text-on-sos-container border border-sos p-gutter-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]">notifications_active</span>
+            <span class="font-label text-label-md">3. Accepted / Escalated</span>
+          </div>
+          <div class="rounded-lg bg-surface-low text-on-surface-variant p-gutter-sm flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]">radio_button_unchecked</span>
+            <span class="font-label text-label-md">4. Resolved</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Location Sharing + Call 112 Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <!-- Location Sharing Indicator -->
+        <section class="bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-on-surface">Simulated Location Pin</h2>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">
+              <span class="w-2 h-2 rounded-full bg-verified"></span>
+              <span>Sharing Active</span>
+            </span>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant">Bapu Bazaar Main Gate, Jaipur (Mock Coordinates)</p>
+          <p class="font-mono text-mono-md text-on-surface tabular-nums">26.9196° N, 75.8225° E • Updated 12s ago</p>
+        </section>
+
+        <!-- Call 112 Card -->
+        <section class="bg-sos-container border border-sos rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-on-sos-container">Need real emergency dispatch?</h2>
+            <p class="font-body text-body-md text-on-sos-container">
+              Demo workflow only — not a substitute for 112 or emergency services. SafeLocal does not dispatch police or ambulances.
+            </p>
+          </div>
+          <a href="tel:112" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded bg-sos text-on-sos font-label text-label-lg self-start">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+            <span>Call 112 (Emergency)</span>
+          </a>
+        </section>
+      </div>
+
+      <!-- Up to 3 Notified Test Guardians -->
+      <section class="bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Notified Test Guardians (3 max)</h2>
+          <span class="font-label text-label-md text-on-surface-variant">Masked identities</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article class="border border-verified bg-surface rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface">Meera R.</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">Accepted</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">1.1 km away • Responded in 18s</p>
+          </article>
+
+          <article class="border border-outline-variant bg-surface rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface">Ananya S.</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Notifying…</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">1.8 km away • Pinged 45s ago</p>
+          </article>
+
+          <article class="border border-outline-variant bg-surface rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface">Priya K.</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-high text-on-surface-variant font-label text-label-sm">Declined</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">Unavailable • Escalated to backup</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Resolve CTA -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-gutter-md bg-surface-lowest border border-outline-variant rounded-xl p-gutter-lg">
+        <p class="font-body text-body-md text-on-surface-variant">Ending the demo stops simulated location sharing and notifies test Guardians you are safe.</p>
+        <button data-component-id="button-verified" data-component-type="button" data-component-variant="success" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm min-h-12 rounded bg-verified text-on-verified hover:opacity-90 font-label text-label-lg shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span>I&#39;m Safe / Resolve</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
