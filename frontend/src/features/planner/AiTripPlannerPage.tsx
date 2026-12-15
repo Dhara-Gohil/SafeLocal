@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Info, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
+import { Select } from '../../components/ui/select';
 
 interface AiDayPlan {
   day: number;
@@ -132,16 +133,16 @@ Return strict JSON: {"days":[{"day":1,"title":"...","summary":"...","recommended
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Inputs */}
         <aside className="lg:col-span-4 bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="text-label-md">Destination City</span>
-            <select
+            <Select
+              aria-label="Destination City"
               value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-            >
-              <option value="Jaipur">Jaipur, Rajasthan</option>
-            </select>
-          </label>
+              onValueChange={setCity}
+              options={[{ value: 'Jaipur', label: 'Jaipur, Rajasthan' }]}
+              className="w-full"
+            />
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1">

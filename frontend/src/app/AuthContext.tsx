@@ -772,7 +772,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const seedDatabase = async () => {
     if (!isFirebaseEnabled) return;
-    await seedInitialFirestoreData();
+    await seedInitialFirestoreData(
+      user ? { id: user.id, name: user.name } : undefined
+    );
     await refreshData();
   };
 

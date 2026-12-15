@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../../app/AuthContext';
 import type { ModerationReport } from '../../types/domain';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { Card } from '../../components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
+import { Textarea } from '../../components/ui/textarea';
 
 export function AdminReportsPage() {
   const { reports, resolveReport } = useAuth();
@@ -10,9 +16,18 @@ export function AdminReportsPage() {
 
   const selected = reports.find((r) => r.id === selectedId) ?? reports[0];
 
-  const handleAction = (status: ModerationReport['status']) => {
+  const reportBadgeVariant = (status: ModerationReport['status']) => {
+    if (status === 'open') return 'destructive' as const;
+    if (status === 'warned') return 'warning' as const;
+    if (status === 'suspended') return 'destructive' as const;
+    if (status === 'closed') return 'success' as const;
+    return 'neutral' as const;
+  };
+
+  const handleAction = async (status: ModerationReport['status']) => {
     if (!selected) return;
-    resolveReport(selected.id, status, reason.trim() || `Moderation action: ${status}`);
+    await resolveReport(selected.id, status, reason.trim() || `Moderation action: ${status}`);
+    toast.success(`Report ${selected.id} updated to ${status}.`);
     setReason('');
   };
 
@@ -26,51 +41,52 @@ export function AdminReportsPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-surface-lowest border border-outline-variant rounded-2xl overflow-hidden">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-surface-low border-b border-outline-variant">
-              <tr>
-                <th className="px-4 py-3 text-label-md text-on-surface-variant">ID</th>
-                <th className="px-4 py-3 text-label-md text-on-surface-variant">Category</th>
-                <th className="px-4 py-3 text-label-md text-on-surface-variant">Target</th>
-                <th className="px-4 py-3 text-label-md text-on-surface-variant">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant">
+        <Card className="xl:col-span-7 overflow-hidden gap-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Target</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {reports.map((rep) => (
-                <tr
+                <TableRow
                   key={rep.id}
                   onClick={() => setSelectedId(rep.id)}
-                  className={`cursor-pointer hover:bg-surface-low ${
-                    selected?.id === rep.id ? 'bg-primary-tint/60' : ''
-                  }`}
+                  data-state={selected?.id === rep.id ? 'selected' : undefined}
+                  className="cursor-pointer"
                 >
-                  <td className="px-4 py-3 font-mono text-label-md">{rep.id}</td>
-                  <td className="px-4 py-3 text-body-md font-semibold">{rep.category}</td>
-                  <td className="px-4 py-3 text-body-md text-on-surface-variant">{rep.targetLabel}</td>
-                  <td className="px-4 py-3">
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-high text-label-sm capitalize">
+                  <TableCell className="font-mono text-label-md">{rep.id}</TableCell>
+                  <TableCell className="font-semibold">{rep.category}</TableCell>
+                  <TableCell className="text-on-surface-variant">{rep.targetLabel}</TableCell>
+                  <TableCell>
+                    <Badge variant={reportBadgeVariant(rep.status)} className="capitalize">
                       {rep.status}
-                    </span>
-                  </td>
-                </tr>
+                    </Badge>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </section>
+            </TableBody>
+          </Table>
+        </Card>
 
-        <aside className="xl:col-span-5 bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <Card className="xl:col-span-5 p-6">
           {selected && (
             <>
               <div className="flex items-center justify-between border-b border-outline-variant pb-3">
                 <h2 className="font-title text-title-lg text-primary inline-flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-sos" /> {selected.id}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm capitalize">
+                <Badge variant={reportBadgeVariant(selected.status)} className="capitalize">
                   {selected.status}
-                </span>
+                </Badge>
               </div>
-              <p className="text-body-md"><strong>Target:</strong> {selected.targetLabel}</p>
+              <p className="text-body-md">
+                <strong>Target:</strong> {selected.targetLabel}
+              </p>
               <p className="text-body-md text-on-surface-variant">{selected.description}</p>
               {selected.resolutionReason && (
                 <p className="text-body-md text-primary bg-primary-tint/40 p-3 rounded-lg">
@@ -78,31 +94,30 @@ export function AdminReportsPage() {
                 </p>
               )}
 
-              <textarea
+              <Textarea
                 rows={2}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Moderation reason (logged in audit trail)..."
-                className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
               />
 
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => handleAction('warned')} className="py-2 rounded-lg bg-warning text-on-warning text-label-md">
+                <Button variant="warning" onClick={() => void handleAction('warned')}>
                   Warn User
-                </button>
-                <button type="button" onClick={() => handleAction('hidden')} className="py-2 rounded-lg bg-primary text-on-primary text-label-md">
+                </Button>
+                <Button onClick={() => void handleAction('hidden')}>
                   Hide Content
-                </button>
-                <button type="button" onClick={() => handleAction('suspended')} className="py-2 rounded-lg bg-sos text-on-sos text-label-md">
+                </Button>
+                <Button variant="destructive" onClick={() => void handleAction('suspended')}>
                   Suspend User
-                </button>
-                <button type="button" onClick={() => handleAction('closed')} className="py-2 rounded-lg border border-outline-variant text-label-md">
+                </Button>
+                <Button variant="outline" onClick={() => void handleAction('closed')}>
                   Close Report
-                </button>
+                </Button>
               </div>
             </>
           )}
-        </aside>
+        </Card>
       </div>
     </div>
   );

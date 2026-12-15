@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Info, MapPin, Phone, ShieldAlert, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../../app/AuthContext';
+import { Button } from '../../components/ui/button';
+import { Select } from '../../components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../../components/ui/alert-dialog';
 
 const OFFICIAL_HELP_DIRECTORY = [
   {
@@ -92,6 +103,7 @@ export function SosDemoPage() {
     setSecondsLeft(120);
     await startSosDemo(syntheticLocation);
     setConfirmOpen(false);
+    toast.warning('SOS Demo workflow started (simulation mode).');
   };
 
   const startCheckIn = () => {
@@ -286,18 +298,18 @@ export function SosDemoPage() {
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          <Select
             aria-label="Check-in interval"
             value={checkInDurationSec}
-            onChange={(e) => setCheckInDurationSec(Number(e.target.value))}
+            onValueChange={setCheckInDurationSec}
             disabled={checkInActive}
-            className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-          >
-            <option value={10}>10 sec (Quick Test)</option>
-            <option value={900}>15 minutes</option>
-            <option value={1800}>30 minutes</option>
-            <option value={3600}>60 minutes</option>
-          </select>
+            options={[
+              { value: 10, label: '10 sec (Quick Test)' },
+              { value: 900, label: '15 minutes' },
+              { value: 1800, label: '30 minutes' },
+              { value: 3600, label: '60 minutes' },
+            ]}
+          />
 
           {checkInActive ? (
             <>
@@ -350,32 +362,24 @@ export function SosDemoPage() {
       </section>
 
       {/* Deliberate Confirmation Modal */}
-      {confirmOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-surface-lowest rounded-2xl max-w-md w-full p-6 flex flex-col gap-4">
-            <h3 className="font-title text-title-lg text-sos">Confirm SOS Demo Trigger</h3>
-            <p className="text-body-md text-on-surface-variant">
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm SOS Demo Trigger</AlertDialogTitle>
+            <AlertDialogDescription>
               This starts a <strong>simulated</strong> safety alert using synthetic coordinates. No real emergency services will be contacted.
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmOpen(false)}
-                className="px-4 py-2 rounded-lg border border-outline-variant text-label-md"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleStart()}
-                className="px-4 py-2 rounded-lg bg-sos text-on-sos text-label-md"
-              >
-                Confirm &amp; Start Demo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => void handleStart()}>
+              Confirm &amp; Start Demo
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

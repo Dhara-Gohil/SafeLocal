@@ -140,6 +140,34 @@ export const MOCK_EXPERIENCES: Experience[] = [
     ],
     status: 'published',
   },
+  {
+    id: 'exp-johari-markets',
+    hostId: 'host-kavita',
+    host: MOCK_HOSTS['host-kavita'],
+    title: 'Johari Bazaar Lac Bangles & Courtyard Art Walk',
+    description:
+      'Discover heritage bangle-makers, miniature painters, and safe daytime artisan lanes in the heart of Jaipur’s Old City.',
+    category: 'Markets & Art',
+    city: 'Jaipur',
+    priceInr: 950,
+    durationHours: 2,
+    capacity: 4,
+    remainingSlots: 4,
+    meetingPoint: 'Badi Chaupar Metro Gate 2',
+    meetingPointNotes: 'Bright, busy metro plaza with clear landmarks and security staff.',
+    inclusions: [
+      '2-hour curated artisan lane walk',
+      'Live lac bangle-making demonstration',
+      'Bottle of water & local map',
+    ],
+    scheduleSlots: ['Sat, Dec 19 • 04:00 PM', 'Sun, Dec 20 • 11:00 AM'],
+    cancellationTerms: 'Free cancellation up to 12 hours before start time.',
+    coverUrl: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80',
+    galleryUrls: [
+      'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80',
+    ],
+    status: 'published',
+  },
 ];
 
 export const MOCK_REVIEWS: Review[] = [

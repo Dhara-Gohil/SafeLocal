@@ -1,8 +1,20 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Flag, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../../app/AuthContext';
 import type { ModerationReport } from '../../types/domain';
+import { Button } from '../../components/ui/button';
+import { Select } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../components/ui/dialog';
 
 export function ExperienceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -67,8 +79,11 @@ export function ExperienceDetailPage() {
         notes,
       });
       setConfirmedBookingId(booking.id);
+      toast.success(`Booking request ${booking.id} submitted!`);
     } catch (err) {
-      setBookingError(err instanceof Error ? err.message : 'Could not submit booking.');
+      const msg = err instanceof Error ? err.message : 'Could not submit booking.';
+      setBookingError(msg);
+      toast.error(msg);
     } finally {
       setBookingBusy(false);
     }
@@ -83,12 +98,14 @@ export function ExperienceDetailPage() {
     });
     setReportSubmitted(true);
     setReportDesc('');
+    toast.success('Report submitted for Admin review.');
   };
 
   const handleBlockHost = async () => {
     if (!user) return;
     await blockUser(experience.hostId);
     setReportSubmitted(true);
+    toast.info(`Blocked ${experience.host.name}.`);
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -210,16 +227,13 @@ export function ExperienceDetailPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-title text-title-md text-primary">Leave a Review</span>
-                  <select
+                  <Select
                     aria-label="Rating"
                     value={reviewRating}
-                    onChange={(e) => setReviewRating(Number(e.target.value))}
-                    className="rounded-lg border border-outline-variant bg-surface px-2.5 py-1 text-body-md"
-                  >
-                    {[5, 4, 3, 2, 1].map((r) => (
-                      <option key={r} value={r}>{r} ★</option>
-                    ))}
-                  </select>
+                    onValueChange={setReviewRating}
+                    options={[5, 4, 3, 2, 1].map((r) => ({ value: r, label: `${r} ★` }))}
+                    className="px-2.5 py-1"
+                  />
                 </div>
                 <textarea
                   rows={2}
@@ -258,31 +272,30 @@ export function ExperienceDetailPage() {
               <span className="text-label-sm text-verified">{experience.remainingSlots} slots left</span>
             </div>
 
-            <label className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
               <span className="text-label-md text-on-surface">Select Schedule Slot</span>
-              <select
+              <Select
+                aria-label="Select Schedule Slot"
                 value={activeSlot}
-                onChange={(e) => setSelectedSlot(e.target.value)}
-                className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-              >
-                {experience.scheduleSlots.map((slot) => (
-                  <option key={slot} value={slot}>{slot}</option>
-                ))}
-              </select>
-            </label>
+                onValueChange={setSelectedSlot}
+                options={experience.scheduleSlots.map((slot) => ({ value: slot, label: slot }))}
+                className="w-full"
+              />
+            </div>
 
-            <label className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
               <span className="text-label-md text-on-surface">Travellers</span>
-              <select
+              <Select
+                aria-label="Travellers"
                 value={guests}
-                onChange={(e) => setGuests(Number(e.target.value))}
-                className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-              >
-                {[1, 2, 3].map((n) => (
-                  <option key={n} value={n}>{n} {n === 1 ? 'traveller' : 'travellers'}</option>
-                ))}
-              </select>
-            </label>
+                onValueChange={setGuests}
+                options={[1, 2, 3].map((n) => ({
+                  value: n,
+                  label: `${n} ${n === 1 ? 'traveller' : 'travellers'}`,
+                }))}
+                className="w-full"
+              />
+            </div>
 
             <label className="flex flex-col gap-1">
               <span className="text-label-md text-on-surface">Note for Host (optional)</span>
@@ -328,67 +341,67 @@ export function ExperienceDetailPage() {
       </div>
 
       {/* Report Modal */}
-      {reportOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-surface-lowest rounded-2xl max-w-md w-full p-6 flex flex-col gap-4">
-            <h3 className="font-title text-title-lg text-primary">Report or Block</h3>
-            {reportSubmitted ? (
-              <p className="text-body-md text-verified">Report logged for Admin moderation review.</p>
-            ) : (
+      <Dialog
+        open={reportOpen}
+        onOpenChange={(open) => {
+          setReportOpen(open);
+          if (!open) setReportSubmitted(false);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report or Block</DialogTitle>
+            <DialogDescription>
+              Flag unsafe behaviour or inaccurate listing details. Reports are reviewed by SafeLocal admins.
+            </DialogDescription>
+          </DialogHeader>
+          {reportSubmitted ? (
+            <p className="text-body-md text-verified">Action recorded for your safety and Admin review.</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <Select
+                aria-label="Report category"
+                value={reportCategory}
+                onValueChange={(val) => setReportCategory(val as ModerationReport['category'])}
+                options={[
+                  { value: 'Safety Concern', label: 'Safety Concern' },
+                  { value: 'Misleading Listing', label: 'Misleading Listing' },
+                  { value: 'Harassment', label: 'Harassment' },
+                  { value: 'Spam', label: 'Spam' },
+                ]}
+                className="w-full"
+              />
+              <Textarea
+                rows={3}
+                value={reportDesc}
+                onChange={(e) => setReportDesc(e.target.value)}
+                placeholder="Describe the concern..."
+              />
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setReportOpen(false);
+                setReportSubmitted(false);
+              }}
+            >
+              Close
+            </Button>
+            {!reportSubmitted && (
               <>
-                <p className="text-body-md text-on-surface-variant">
-                  Flag unsafe behaviour or inaccurate listing details. Reports are reviewed by SafeLocal admins.
-                </p>
-                <select
-                  aria-label="Report category"
-                  value={reportCategory}
-                  onChange={(e) => setReportCategory(e.target.value as ModerationReport['category'])}
-                  className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-                >
-                  <option value="Safety Concern">Safety Concern</option>
-                  <option value="Misleading Listing">Misleading Listing</option>
-                  <option value="Harassment">Harassment</option>
-                  <option value="Spam">Spam</option>
-                </select>
-                <textarea
-                  rows={3}
-                  value={reportDesc}
-                  onChange={(e) => setReportDesc(e.target.value)}
-                  placeholder="Describe the concern..."
-                  className="rounded-lg border border-outline-variant p-3 text-body-md"
-                />
+                <Button variant="outline" className="text-sos border-sos/40" onClick={() => void handleBlockHost()}>
+                  Block Host
+                </Button>
+                <Button variant="destructive" onClick={() => void handleReportSubmit()}>
+                  Submit Report
+                </Button>
               </>
             )}
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => { setReportOpen(false); setReportSubmitted(false); }}
-                className="px-4 py-2 rounded-lg border border-outline-variant text-label-md"
-              >
-                Close
-              </button>
-              {!reportSubmitted && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void handleBlockHost()}
-                    className="px-4 py-2 rounded-lg border border-sos text-sos text-label-md"
-                  >
-                    Block Host
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleReportSubmit()}
-                    className="px-4 py-2 rounded-lg bg-sos text-on-sos text-label-md"
-                  >
-                    Submit Report
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

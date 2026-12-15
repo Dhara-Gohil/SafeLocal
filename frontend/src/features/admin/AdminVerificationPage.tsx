@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Lock, ShieldCheck, ClipboardList, Database } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../../app/AuthContext';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Textarea } from '../../components/ui/textarea';
 
 export function AdminVerificationPage() {
   const {
@@ -17,7 +24,6 @@ export function AdminVerificationPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [selectedId, setSelectedId] = useState<string>(applications[0]?.id ?? '');
   const [reason, setReason] = useState('');
-  const [seedStatus, setSeedStatus] = useState('');
 
   const filteredApps = applications.filter((a) =>
     filterStatus === 'all' ? true : a.status === filterStatus
@@ -27,6 +33,13 @@ export function AdminVerificationPage() {
   const pendingCount = applications.filter((a) => a.status === 'pending').length;
   const openReportsCount = reports.filter((r) => r.status === 'open').length;
 
+  const statusBadgeVariant = (status: string) => {
+    if (status === 'approved') return 'success' as const;
+    if (status === 'rejected') return 'destructive' as const;
+    if (status === 'pending' || status === 'needs_changes') return 'warning' as const;
+    return 'neutral' as const;
+  };
+
   const handleDecision = async (decision: 'approved' | 'needs_changes' | 'rejected') => {
     if (!selectedApp) return;
     const finalReason =
@@ -35,16 +48,17 @@ export function AdminVerificationPage() {
         ? 'Synthetic verification checks passed.'
         : 'Additional details required.');
     await reviewHostApplication(selectedApp.id, decision, finalReason);
+    toast.success(`Application ${selectedApp.applicantName} marked as ${decision.replace('_', ' ')}.`);
     setReason('');
   };
 
   const handleSeed = async () => {
     try {
-      setSeedStatus('Seeding Firestore...');
+      toast.info('Seeding initial Jaipur data to Firestore...');
       await seedDatabase();
-      setSeedStatus('Initial Jaipur data seeded to Firestore!');
+      toast.success('Initial Jaipur data seeded to Firestore!');
     } catch (err) {
-      setSeedStatus(err instanceof Error ? err.message : 'Failed to seed database.');
+      toast.error(err instanceof Error ? err.message : 'Failed to seed database.');
     }
   };
 
@@ -59,16 +73,9 @@ export function AdminVerificationPage() {
         </div>
 
         {isFirebaseMode && (
-          <div className="flex items-center gap-3">
-            {seedStatus && <span className="text-label-sm text-primary">{seedStatus}</span>}
-            <button
-              type="button"
-              onClick={() => void handleSeed()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md hover:opacity-90"
-            >
-              <Database className="w-4 h-4" /> Seed Initial Demo Data
-            </button>
-          </div>
+          <Button onClick={() => void handleSeed()}>
+            <Database className="w-4 h-4" /> Seed Initial Demo Data
+          </Button>
         )}
       </div>
 
@@ -82,67 +89,63 @@ export function AdminVerificationPage() {
           { label: 'Open Reports', value: String(openReportsCount), color: 'text-sos' },
           { label: 'Demo SOS', value: activeSos && activeSos.status !== 'resolved' ? '1' : '0', color: 'text-sos' },
         ].map((kpi) => (
-          <div key={kpi.label} className="bg-surface-lowest border border-outline-variant rounded-xl p-4">
+          <Card key={kpi.label} className="p-4 gap-1">
             <span className="text-label-sm text-on-surface-variant block">{kpi.label}</span>
             <span className={`font-headline text-headline-md tabular-nums ${kpi.color}`}>{kpi.value}</span>
-          </div>
+          </Card>
         ))}
       </section>
 
       {/* Split Table + Detail Drawer */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-surface-lowest border border-outline-variant rounded-2xl overflow-hidden">
-          <div className="p-4 border-b border-outline-variant flex flex-wrap gap-2">
-            {['all', 'pending', 'needs_changes', 'approved', 'rejected'].map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setFilterStatus(st)}
-                className={`px-3 py-1 rounded-full text-label-sm capitalize ${
-                  filterStatus === st ? 'bg-primary text-on-primary' : 'bg-surface-low text-on-surface'
-                }`}
-              >
-                {st.replace('_', ' ')}
-              </button>
-            ))}
+        <Card className="xl:col-span-7 overflow-hidden gap-0">
+          <div className="p-4 border-b border-outline-variant">
+            <Tabs value={filterStatus} onValueChange={setFilterStatus}>
+              <TabsList className="flex-wrap h-auto">
+                {['all', 'pending', 'needs_changes', 'approved', 'rejected'].map((st) => (
+                  <TabsTrigger key={st} value={st} className="capitalize">
+                    {st.replace('_', ' ')}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-surface-low border-b border-outline-variant">
-                <tr>
-                  <th className="px-4 py-3 text-label-md text-on-surface-variant">Applicant</th>
-                  <th className="px-4 py-3 text-label-md text-on-surface-variant">City</th>
-                  <th className="px-4 py-3 text-label-md text-on-surface-variant">Status</th>
-                  <th className="px-4 py-3 text-label-md text-on-surface-variant">Submitted</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant">
-                {filteredApps.map((app) => (
-                  <tr
-                    key={app.id}
-                    onClick={() => setSelectedId(app.id)}
-                    className={`cursor-pointer hover:bg-surface-low ${
-                      selectedApp?.id === app.id ? 'bg-primary-tint/60' : ''
-                    }`}
-                  >
-                    <td className="px-4 py-3 font-semibold text-body-md">{app.applicantName}</td>
-                    <td className="px-4 py-3 text-body-md text-on-surface-variant">{app.city}</td>
-                    <td className="px-4 py-3">
-                      <span className="px-2.5 py-0.5 rounded-full bg-surface-high text-label-sm capitalize">
-                        {app.status.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-label-sm text-on-surface-variant">{app.submittedAt}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Applicant</TableHead>
+                <TableHead>City</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Submitted</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredApps.map((app) => (
+                <TableRow
+                  key={app.id}
+                  onClick={() => setSelectedId(app.id)}
+                  data-state={selectedApp?.id === app.id ? 'selected' : undefined}
+                  className="cursor-pointer"
+                >
+                  <TableCell className="font-semibold">{app.applicantName}</TableCell>
+                  <TableCell className="text-on-surface-variant">{app.city}</TableCell>
+                  <TableCell>
+                    <Badge variant={statusBadgeVariant(app.status)} className="capitalize">
+                      {app.status.replace('_', ' ')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-mono text-label-sm text-on-surface-variant">
+                    {app.submittedAt}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
 
         {/* Detail Drawer */}
-        <aside className="xl:col-span-5 bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <Card className="xl:col-span-5 p-6">
           {selectedApp ? (
             <>
               <div className="flex items-start justify-between border-b border-outline-variant pb-3">
@@ -152,14 +155,14 @@ export function AdminVerificationPage() {
                     {selectedApp.city} • {selectedApp.languages.join(', ')}
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container text-label-sm capitalize">
+                <Badge variant={statusBadgeVariant(selectedApp.status)} className="capitalize">
                   {selectedApp.status.replace('_', ' ')}
-                </span>
+                </Badge>
               </div>
 
               <p className="text-body-md text-on-surface-variant">{selectedApp.bio}</p>
 
-              <div className="rounded-xl border border-primary bg-primary-tint/50 p-4 flex flex-col gap-1">
+              <div className="rounded-xl border border-primary/30 bg-primary-tint/50 p-4 flex flex-col gap-1">
                 <span className="inline-flex items-center gap-1.5 text-label-sm text-primary">
                   <Lock className="w-4 h-4" /> Private Admin Access — Logged
                 </span>
@@ -169,55 +172,55 @@ export function AdminVerificationPage() {
                 </span>
               </div>
 
-              <label className="flex flex-col gap-1">
+              <label className="flex flex-col gap-1.5">
                 <span className="text-label-md text-on-surface">Mandatory Decision Reason</span>
-                <textarea
+                <Textarea
                   rows={2}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Enter approval/rejection/resubmission reason..."
-                  className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
                 />
               </label>
 
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleDecision('approved')}
-                  className="flex-1 py-2 px-3 rounded-lg bg-verified text-on-primary text-label-md inline-flex items-center justify-center gap-1"
-                >
+                <Button variant="success" className="flex-1" onClick={() => void handleDecision('approved')}>
                   <ShieldCheck className="w-4 h-4" /> Approve
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="warning"
+                  className="flex-1"
                   onClick={() => void handleDecision('needs_changes')}
-                  className="flex-1 py-2 px-3 rounded-lg bg-warning text-on-warning text-label-md"
                 >
                   Request Changes
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="flex-1"
                   onClick={() => void handleDecision('rejected')}
-                  className="flex-1 py-2 px-3 rounded-lg bg-sos text-on-sos text-label-md"
                 >
                   Reject
-                </button>
+                </Button>
               </div>
             </>
           ) : (
             <p className="text-body-md text-on-surface-variant">No application selected.</p>
           )}
-        </aside>
+        </Card>
       </div>
 
       {/* Audit Log */}
-      <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-3">
-        <h2 className="font-title text-title-md text-primary inline-flex items-center gap-2">
-          <ClipboardList className="w-4 h-4" /> Privileged Action Audit Log
-        </h2>
-        <div className="flex flex-col gap-2">
+      <Card>
+        <CardHeader>
+          <CardTitle className="inline-flex items-center gap-2 text-title-md">
+            <ClipboardList className="w-4 h-4" /> Privileged Action Audit Log
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
           {auditEvents.slice(0, 6).map((ev) => (
-            <div key={ev.id} className="text-body-md border-b border-outline-variant/60 pb-2 flex flex-wrap justify-between gap-2">
+            <div
+              key={ev.id}
+              className="text-body-md border-b border-outline-variant/60 pb-2 flex flex-wrap justify-between gap-2"
+            >
               <span>
                 <strong>{ev.action}</strong> on <span className="font-mono text-label-md">{ev.target}</span>
                 {ev.reason ? ` — "${ev.reason}"` : ''}
@@ -225,8 +228,8 @@ export function AdminVerificationPage() {
               <span className="font-mono text-label-sm text-on-surface-variant">{ev.timestamp}</span>
             </div>
           ))}
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     </div>
   );
 }

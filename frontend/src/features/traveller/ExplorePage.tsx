@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { ExperienceCard } from '../../components/ExperienceCard';
+import { Select } from '../../components/ui/select';
 
 export function ExplorePage() {
   const { user, experiences } = useAuth();
@@ -61,38 +62,42 @@ export function ExplorePage() {
             />
           </div>
 
-          <select
+          <Select
             aria-label="Filter by city"
             value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className="md:col-span-2 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-          >
-            <option value="All">All Cities</option>
-            <option value="Jaipur">Jaipur</option>
-          </select>
+            onValueChange={setCity}
+            options={[
+              { value: 'All', label: 'All Cities' },
+              { value: 'Jaipur', label: 'Jaipur' },
+            ]}
+            className="md:col-span-2"
+          />
 
-          <select
+          <Select
             aria-label="Filter by category"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="md:col-span-3 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-          >
-            <option value="All">All Categories</option>
-            <option value="Heritage Walks">Heritage Walks</option>
-            <option value="Craft & Textile">Craft &amp; Textile</option>
-            <option value="Food & Chai">Food &amp; Chai</option>
-          </select>
+            onValueChange={setCategory}
+            options={[
+              { value: 'All', label: 'All Categories' },
+              { value: 'Heritage Walks', label: 'Heritage Walks' },
+              { value: 'Craft & Textile', label: 'Craft & Textile' },
+              { value: 'Food & Chai', label: 'Food & Chai' },
+              { value: 'Markets & Art', label: 'Markets & Art' },
+            ]}
+            className="md:col-span-3"
+          />
 
-          <select
+          <Select
             aria-label="Filter by max duration"
             value={maxDuration}
-            onChange={(e) => setMaxDuration(Number(e.target.value))}
-            className="md:col-span-2 rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-          >
-            <option value={6}>Any Duration</option>
-            <option value={2}>Up to 2 hrs</option>
-            <option value={3}>Up to 3 hrs</option>
-          </select>
+            onValueChange={setMaxDuration}
+            options={[
+              { value: 6, label: 'Any Duration' },
+              { value: 2, label: 'Up to 2 hrs' },
+              { value: 3, label: 'Up to 3 hrs' },
+            ]}
+            className="md:col-span-2"
+          />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-outline-variant">

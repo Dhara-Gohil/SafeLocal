@@ -39,6 +39,8 @@ import type {
 } from '../types/domain';
 import {
   INITIAL_AUDIT_EVENTS,
+  INITIAL_BOOKINGS,
+  INITIAL_CONTACTS,
   INITIAL_HOST_APPLICATIONS,
   INITIAL_REPORTS,
   MOCK_EXPERIENCES,
@@ -578,10 +580,10 @@ export async function submitReviewInDb(params: {
 }
 
 /**
- * Seeds initial Jaipur hosts, experiences, reviews, applications, reports, and audit events
- * into Firestore when called by an admin user. Idempotent via fixed document IDs.
+ * Seeds initial Jaipur hosts, experiences, reviews, applications, reports, audit events,
+ * and sample bookings/contacts/notifications for the current user into Firestore.
  */
-export async function seedInitialFirestoreData() {
+export async function seedInitialFirestoreData(currentUser?: { id: string; name: string }) {
   const firestore = requireDb();
   const batch = writeBatch(firestore);
 
@@ -618,6 +620,42 @@ export async function seedInitialFirestoreData() {
       { merge: true }
     );
   });
+
+  if (currentUser) {
+    INITIAL_BOOKINGS.forEach((bk, idx) => {
+      const { id, ...rest } = bk;
+      batch.set(
+        doc(firestore, 'bookings', id),
+        {
+          ...rest,
+          travellerId: idx === 0 ? currentUser.id : rest.travellerId,
+          travellerName: idx === 0 ? currentUser.name : rest.travellerName,
+          hostId: idx === 1 ? currentUser.id : rest.hostId,
+          hostName: idx === 1 ? currentUser.name : rest.hostName,
+        },
+        { merge: true }
+      );
+    });
+
+    INITIAL_CONTACTS.forEach((c) => {
+      const { id, ...rest } = c;
+      batch.set(doc(firestore, 'users', currentUser.id, 'emergencyContacts', id), rest, {
+        merge: true,
+      });
+    });
+
+    batch.set(
+      doc(firestore, 'users', currentUser.id, 'notifications', 'notif-seed-1'),
+      {
+        title: 'Welcome to SafeLocal',
+        message: 'Initial Jaipur experiences, bookings, and safety contacts are ready to test.',
+        type: 'system',
+        read: false,
+        createdAt: nowLabel(),
+      },
+      { merge: true }
+    );
+  }
 
   await batch.commit();
 }

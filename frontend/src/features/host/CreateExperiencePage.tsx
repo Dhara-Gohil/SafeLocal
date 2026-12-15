@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Lock, PlusCircle, Save } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
+import { Select } from '../../components/ui/select';
 import type { Experience } from '../../types/domain';
 
 export function CreateExperiencePage() {
@@ -86,19 +87,21 @@ export function CreateExperiencePage() {
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="text-label-md">Category</span>
-            <select
+            <Select
+              aria-label="Category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as Experience['category'])}
-              className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-            >
-              <option value="Heritage Walks">Heritage Walks</option>
-              <option value="Craft & Textile">Craft &amp; Textile</option>
-              <option value="Food & Chai">Food &amp; Chai</option>
-              <option value="Markets & Art">Markets &amp; Art</option>
-            </select>
-          </label>
+              onValueChange={(val) => setCategory(val as Experience['category'])}
+              options={[
+                { value: 'Heritage Walks', label: 'Heritage Walks' },
+                { value: 'Craft & Textile', label: 'Craft & Textile' },
+                { value: 'Food & Chai', label: 'Food & Chai' },
+                { value: 'Markets & Art', label: 'Markets & Art' },
+              ]}
+              className="w-full"
+            />
+          </div>
 
           <label className="flex flex-col gap-1">
             <span className="text-label-md">Price per Traveller (INR ₹)</span>

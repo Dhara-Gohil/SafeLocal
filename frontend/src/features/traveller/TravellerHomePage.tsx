@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, MapPin, ShieldAlert, ShieldCheck, Sparkles, Info } from 'lucide-react';
 import { ExperienceCard } from '../../components/ExperienceCard';
+import { Select } from '../../components/ui/select';
 import { useAuth } from '../../app/AuthContext';
 
 export function TravellerHomePage() {
@@ -52,15 +53,16 @@ export function TravellerHomePage() {
         <div className="flex items-center gap-3">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-lowest border border-outline-variant">
             <MapPin className="w-4 h-4 text-primary" />
-            <select
+            <Select
               aria-label="Select city"
+              variant="ghost"
               value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="bg-transparent text-label-lg text-primary focus:outline-none"
-            >
-              <option value="Jaipur">Jaipur, Rajasthan</option>
-              <option value="Udaipur">Udaipur (Coming Soon)</option>
-            </select>
+              onValueChange={setCity}
+              options={[
+                { value: 'Jaipur', label: 'Jaipur, Rajasthan' },
+                { value: 'Udaipur', label: 'Udaipur (Coming Soon)' },
+              ]}
+            />
           </div>
 
           <button

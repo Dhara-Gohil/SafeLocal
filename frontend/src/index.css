@@ -3,7 +3,83 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-primary: 84 102 79;
+    --color-on-primary: 247 244 237;
+    --color-primary-container: 199 211 192;
+    --color-on-primary-container: 36 42 35;
+    --color-primary-tint: 199 211 192;
+
+    --color-secondary: 200 169 107;
+    --color-on-secondary: 36 42 35;
+    --color-secondary-container: 239 228 201;
+    --color-on-secondary-container: 68 53 24;
+
+    --color-verified: 72 118 76;
+    --color-on-verified: 247 244 237;
+    --color-verified-container: 199 211 192;
+    --color-on-verified-container: 36 42 35;
+
+    --color-sos: 194 65 59;
+    --color-on-sos: 247 244 237;
+    --color-sos-container: 249 220 218;
+    --color-on-sos-container: 92 22 20;
+
+    --color-warning: 168 124 44;
+    --color-on-warning: 247 244 237;
+    --color-warning-container: 239 228 201;
+    --color-on-warning-container: 68 53 24;
+
+    --color-surface: 247 244 237;
+    --color-surface-lowest: 255 254 251;
+    --color-surface-low: 235 232 222;
+    --color-surface-container: 199 211 192;
+    --color-surface-high: 184 198 176;
+    --color-on-surface: 36 42 35;
+    --color-on-surface-variant: 86 98 83;
+    --color-outline: 143 162 138;
+    --color-outline-variant: 199 211 192;
+  }
+
+  .dark {
+    --color-primary: 199 211 192;
+    --color-on-primary: 22 27 22;
+    --color-primary-container: 58 74 56;
+    --color-on-primary-container: 247 244 237;
+    --color-primary-tint: 49 62 47;
+
+    --color-secondary: 200 169 107;
+    --color-on-secondary: 22 27 22;
+    --color-secondary-container: 71 58 32;
+    --color-on-secondary-container: 247 244 237;
+
+    --color-verified: 143 162 138;
+    --color-on-verified: 22 27 22;
+    --color-verified-container: 49 62 47;
+    --color-on-verified-container: 199 211 192;
+
+    --color-sos: 248 113 113;
+    --color-on-sos: 22 27 22;
+    --color-sos-container: 84 30 30;
+    --color-on-sos-container: 249 220 218;
+
+    --color-warning: 200 169 107;
+    --color-on-warning: 22 27 22;
+    --color-warning-container: 71 58 32;
+    --color-on-warning-container: 247 244 237;
+
+    --color-surface: 22 27 22;
+    --color-surface-lowest: 31 38 31;
+    --color-surface-low: 41 50 40;
+    --color-surface-container: 52 63 51;
+    --color-surface-high: 66 79 64;
+    --color-on-surface: 247 244 237;
+    --color-on-surface-variant: 199 211 192;
+    --color-outline: 143 162 138;
+    --color-outline-variant: 66 79 64;
+  }
+
   body {
-    @apply bg-surface text-on-surface font-body antialiased;
+    @apply bg-surface text-on-surface font-body antialiased transition-colors duration-200;
   }
 }

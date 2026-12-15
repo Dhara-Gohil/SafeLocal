@@ -41,7 +41,7 @@ service cloud.firestore {
 
     // Host Applications: private to applicant & admin
     match /hostApplications/{appId} {
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'pending';
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'pending');
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow update, delete: if isAdmin();
     }
@@ -57,17 +57,17 @@ service cloud.firestore {
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
     }
 
-    // Reviews: public read, signed-in traveller create
+    // Reviews: public read, signed-in traveller or admin create
     match /reviews/{reviewId} {
       allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.reviewerId == request.auth.uid;
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.reviewerId == request.auth.uid);
       allow update, delete: if isAdmin();
     }
 
     // Bookings: readable by traveller, host, or admin; state transitions enforced by rules
     match /bookings/{bookingId} {
       allow read: if isAdmin() || (isSignedIn() && (resource.data.travellerId == request.auth.uid || resource.data.hostId == request.auth.uid));
-      allow create: if isSignedIn() && request.resource.data.travellerId == request.auth.uid && request.resource.data.status == 'requested';
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.travellerId == request.auth.uid && request.resource.data.status == 'requested');
       allow update: if isAdmin() || (isSignedIn() && (
         (resource.data.hostId == request.auth.uid && request.resource.data.status in ['approved', 'declined', 'completed']) ||
         (resource.data.travellerId == request.auth.uid && request.resource.data.status == 'cancelled')
@@ -102,12 +102,12 @@ service cloud.firestore {
 
     // Reports & Audit Events
     match /safetyReports/{reportId} {
-      allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.reporterId == request.auth.uid);
       allow read, update: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
     }
 
     match /auditEvents/{eventId} {
-      allow read, create: if isAdmin();
+      allow read, write: if isAdmin();
     }
   }
 }
