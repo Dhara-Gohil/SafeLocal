@@ -1,0 +1,172 @@
+================================================================================
+SAFELOCAL - ROLE-BASED FEATURES, FUNCTION EXPLANATIONS & TEST GUIDE
+================================================================================
+Product         : SafeLocal (Women-first solo travel platform)
+Live URL        : https://safelocal-e664a.web.app
+Tech Stack      : React + Vite + TypeScript + Tailwind CSS + Radix/shadcn UI + Sonner
+Backend / DB    : Firebase Auth (Email/Password) + Cloud Firestore (Spark Plan)
+AI Integration  : Gemini 2.0 Flash (grounded strictly in Firestore experiences)
+
+================================================================================
+1. TRAVELLER ROLE — FEATURES & HOW TO TEST
+================================================================================
+
+1.1 Authentication & Account (`/login`)
+- What it does:
+  - Sign up (Create Account) or Sign in with Email & Password via Firebase Auth.
+  - Includes a clearly labelled "OTP UI Simulation" tab (test code: 123456) for demo walkthroughs.
+  - Sign out from the top-right user menu in the navbar.
+- How to test:
+  1. Open `/login`, click "Create account", enter Name, Email, Password (6+ chars), and submit.
+  2. Refresh the page and confirm you stay signed in.
+
+1.2 Profile & Blocked Hosts Management (`/profile`)
+- What it does:
+  - View email, assigned roles, and host verification status.
+  - Edit Display Name and Default City (persisted to `users/{uid}` in Firestore).
+  - View and unblock any previously blocked hosts.
+- How to test:
+  1. Click your name in the top-right navbar -> "My Profile".
+  2. Change your name or city, click "Save Profile", refresh, and verify changes persist.
+
+1.3 Traveller Home & Location Permission (`/`)
+- What it does:
+  - City selector (`Jaipur`) and live count of opted-in verified Guardian-hosts.
+  - Optional browser location button (`navigator.geolocation.getCurrentPosition`). If denied, non-location features continue working normally.
+  - Snapshot of your Reservation Requests with a **Cancel** button for `requested` or `approved` bookings.
+  - Featured experiences published by admin-approved hosts.
+- How to test:
+  1. Click "Location: Off (Tap to allow)" and test Allow or Deny.
+  2. Click "Cancel" on a `requested` or `approved` booking and verify status changes to `cancelled`.
+
+1.4 Explore & Filter Experiences (`/explore`)
+- What it does:
+  - Lists only `published` experiences from `approved` hosts (excluding any hosts you blocked).
+  - Filter by search text, city, category (`Heritage Walks`, `Craft & Textile`, `Food & Chai`, `Markets & Art`), max duration, and max price slider (INR).
+  - Includes a "Reset Filters" empty state when no results match.
+- How to test:
+  1. Filter by category "Markets & Art" or adjust the Max Price slider.
+  2. Search for "Amber" or "Meera" and verify instant filtering.
+
+1.5 Experience Details, Booking, Reviews, Report & Block (`/experiences/:id`)
+- What it does:
+  - Displays cover photo, host bio, Verified Guardian-Host badge, trust badges, meeting point, inclusions, cancellation terms, and traveller reviews.
+  - **Reservation Request:** Select schedule slot, guest count, optional host note, and submit. Uses a Firestore `runTransaction` to verify the experience is published and has enough `remainingSlots`.
+  - **Leave a Review:** Signed-in travellers can post a 1-5 star rating and comment saved to `reviews` in Firestore.
+  - **Report / Block Modal:** Submit a moderation report (`Safety Concern`, `Misleading Listing`, `Harassment`, `Spam`) to `safetyReports`, or click **Block Host** to hide that host's experiences and prevent bookings.
+- How to test:
+  1. Open an experience, select a slot, and click "Request Booking". Verify a reference ID appears and a notification is added.
+  2. Post a review and verify it appears immediately and persists after refresh.
+  3. Open "Report / Block", submit a report, and verify it appears in Admin Reports (`/admin/reports`).
+
+1.6 AI Trip Planner (`/planner`)
+- What it does:
+  - Collects city, number of days (1-5), max budget (INR), interests, and pace preferences.
+  - Calls Gemini 2.0 Flash (when `VITE_GEMINI_API_KEY` is configured) or uses a local grounded fallback.
+  - Validates every recommended experience ID against real Firestore `experiences` so the AI can never invent fake hosts or listings.
+  - Displays a prominent AI Advisory Disclaimer.
+- How to test:
+  1. Adjust days/budget/interests and click "Generate / Regenerate Itinerary".
+  2. Click "Request Slot" on a recommended experience card to jump directly to booking.
+
+1.7 Emergency Contacts (`/contacts`)
+- What it does:
+  - Add, remove, and toggle consent for trusted emergency contacts (stored privately under `users/{uid}/emergencyContacts`).
+  - Masks phone numbers in the UI (e.g. `+91 ••••• •4821`).
+- How to test:
+  1. Add a contact, toggle "Consent Granted / Consent Paused", refresh, and verify persistence.
+
+1.8 SOS Demo, Check-In Timer & Official Help Directory (`/sos-demo`)
+- What it does:
+  - **Controlled SOS Simulation:** Clearly labelled DEMO MODE with non-clickable 112 informational boundary. Requires deliberate confirmation modal before starting.
+  - Matches up to 3 eligible, opted-in Guardian-hosts, logs timestamped alert events, runs a 120-second escalation countdown, and allows "I'm Safe / Resolve" or "Cancel False Alarm" (Firestore rules deny reads once resolved/cancelled).
+  - **Optional Browser Location:** "Use Browser Location" button captures coordinates or falls back gracefully to manual label.
+  - **Safety Check-In Timer:** Configurable timer (`10 sec Quick Test`, `15m`, `30m`, `60m`) with "I'm Checked In (Reset)" and missed check-in alert banner.
+  - **Official Emergency & Help Directory:** Displays verified numbers (`112`, `1091 / 181`, `1363`) with jurisdiction, source, and last-reviewed date.
+- How to test:
+  1. Click "Start SOS Demo Workflow" -> Confirm -> Watch countdown & event log.
+  2. Switch to Host portal (`/host`) to Accept/Decline, or resolve with "I'm Safe / Resolve".
+  3. Start the Check-In Timer on "10 sec (Quick Test)" and wait 10 seconds to see the missed check-in alert.
+
+1.9 In-App Notifications (Navbar Bell)
+- What it does:
+  - Displays unread badge count and dropdown list of booking/system notifications stored in `users/{uid}/notifications`. Clicking a notification marks it as read.
+- How to test:
+  1. Submit a booking request or approve a booking, then click the Bell icon in the navbar.
+
+================================================================================
+2. GUARDIAN-HOST ROLE — FEATURES & HOW TO TEST
+================================================================================
+
+2.1 Host Application & Verification Status (`/host/apply`)
+- What it does:
+  - Submit city, languages, bio, synthetic demo ID reference, and safety consent checkbox.
+  - Displays current verification status (`unapplied`, `pending`, `needs_changes`, `approved`, `rejected`) and any admin reviewer reason.
+- How to test:
+  1. Switch portal to **Host** -> "Verification Status" (`/host/apply`).
+  2. Submit an application and verify status changes to `pending`.
+
+2.2 Host Dashboard (`/host`)
+- What it does:
+  - **Guardian Mode Switch:** Toggle `guardianAvailable` on/off (disabled unless host is `approved`).
+  - **Test SOS Inbox:** Displays active simulated SOS alerts; assigned test guardians can **Accept** (atomically) or **Decline**.
+  - **Reservation Requests Table:** Approve (atomically decrements `remainingSlots` in Firestore), Decline, or Mark Completed.
+  - **Managed Experiences Grid:** View all experiences with **Edit** and **Publish / Unpublish** controls.
+- How to test:
+  1. Toggle Guardian Mode on/off.
+  2. Approve or Decline a `requested` booking and verify status updates in Traveller Home as well.
+  3. Click "Unpublish" on an experience and confirm it disappears from `/explore`, then click "Publish" to restore it.
+
+2.3 Create & Edit Experience (`/host/experiences/new`, `/host/experiences/:id/edit`)
+- What it does:
+  - Gated by `BR-001`: unapproved hosts see a "Host Approval Required" notice and cannot publish.
+  - Approved hosts can create new experiences or edit existing ones (title, category, price INR, duration, capacity, meeting point, schedule slot, description).
+- How to test:
+  1. Click "Create Experience" on `/host`, fill out the form, and save.
+  2. Click "Edit" on an experience card, change the price or title, save, and verify on `/explore`.
+
+================================================================================
+3. ADMIN / VERIFIER ROLE — FEATURES & HOW TO TEST
+================================================================================
+
+3.1 Admin Host Verification Queue (`/admin/verification`)
+- What it does:
+  - **6 KPI Cards:** Applications, Pending Apps, Experiences, Bookings, Open Reports, Demo SOS.
+  - **Seed Initial Demo Data:** One-click Firestore batch seed for hosts, experiences, reviews, applications, bookings, contacts, reports, and audit events.
+  - **Filter Tabs & Queue Table:** Filter by `all`, `pending`, `needs_changes`, `approved`, `rejected`.
+  - **Review Drawer:** Inspect applicant details and synthetic private document ref, enter mandatory decision reason, and click **Approve**, **Request Changes**, or **Reject**.
+  - **Privileged Action Audit Log:** Records every admin decision with actor, target, reason, and timestamp.
+- How to test:
+  1. Filter by `pending`, select an application, enter a reason, and click **Approve** or **Request Changes**.
+  2. Verify the decision appears in the Audit Log at the bottom.
+
+3.2 Admin Reports & Moderation Console (`/admin/reports`)
+- What it does:
+  - Lists all user-submitted `safetyReports` with category, target, description, and status.
+  - Take documented moderation actions: **Warn User**, **Hide Content**, **Suspend User**, or **Close Report**.
+  - Every action is written to `auditEvents`.
+- How to test:
+  1. Select an `open` report, enter a moderation reason, and click "Warn User" or "Close Report".
+  2. Verify the report status updates and an audit event is recorded.
+
+================================================================================
+4. SECURITY & DATA RULES SUMMARY (firebase/firestore.rules)
+================================================================================
+- Users cannot self-assign the `admin` role in Firestore (`users` create/update rules).
+- Only `approved` hosts (or admins) can create experiences (`BR-001`).
+- Emergency contacts and notifications are strictly private to the owning user.
+- Bookings can only be created by the authenticated traveller (`status == 'requested'`), cancelled by the traveller, or approved/declined/completed by the assigned host.
+- SOS alerts can only be read by the initiating traveller, assigned guardians, or admins while active, and reads are denied once `resolved` or `cancelled`.
+- Audit events are readable and writable by admins only.
+
+================================================================================
+5. 5-MINUTE PRESENTATION & END-TO-END TEST FLOW
+================================================================================
+1. Sign in on `/login` and show the **Traveller Home** (`/`) + **Explore** (`/explore`) filters.
+2. Open an experience (`/experiences/:id`), submit a **Booking Request**, and show the **Notification Bell** update.
+3. Open **AI Trip Planner** (`/planner`), generate an itinerary, and show how it links only real verified experiences + shows the AI disclaimer.
+4. Open **SOS Demo** (`/sos-demo`), trigger a simulated alert, and show the **10s Check-In Timer** and **Official Help Directory**.
+5. Switch to **Host** (`/host`), **Accept** the SOS alert or **Approve** the booking request, and toggle **Guardian Mode**.
+6. Switch back to **SOS Demo** (`/sos-demo`) and click **"I'm Safe / Resolve"** to close the alert.
+7. Switch to **Admin** (`/admin/verification` & `/admin/reports`), approve a host application, resolve a report, and show the **Audit Log**.
+================================================================================
