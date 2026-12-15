@@ -1,36 +1,106 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Flag, MapPin, ShieldCheck, Star } from 'lucide-react';
-import { MOCK_REVIEWS } from '../../services/mockData';
 import { useAuth } from '../../app/AuthContext';
+import type { ModerationReport } from '../../types/domain';
 
 export function ExperienceDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { user, experiences, submitBookingRequest } = useAuth();
+  const { user, experiences, reviews, submitBookingRequest, submitReport, submitReview, blockUser } = useAuth();
   const experience = experiences.find((e) => e.id === id) ?? experiences[0];
-  const reviews = MOCK_REVIEWS.filter((r) => r.experienceId === experience.id);
+  const expReviews = experience
+    ? reviews.filter((r) => r.experienceId === experience.id)
+    : [];
+  const isHostBlocked = experience ? (user?.blockedIds ?? []).includes(experience.hostId) : false;
 
-  const [selectedSlot, setSelectedSlot] = useState(experience.scheduleSlots[0]);
+  const [selectedSlot, setSelectedSlot] = useState(experience?.scheduleSlots[0] ?? '');
   const [guests, setGuests] = useState(1);
   const [notes, setNotes] = useState('');
   const [confirmedBookingId, setConfirmedBookingId] = useState<string | null>(null);
+  const [bookingError, setBookingError] = useState('');
+  const [bookingBusy, setBookingBusy] = useState(false);
+
   const [reportOpen, setReportOpen] = useState(false);
+  const [reportCategory, setReportCategory] = useState<ModerationReport['category']>('Safety Concern');
+  const [reportDesc, setReportDesc] = useState('');
   const [reportSubmitted, setReportSubmitted] = useState(false);
 
-  const handleBook = () => {
-    const booking = submitBookingRequest({
-      experienceId: experience.id,
-      experienceTitle: experience.title,
-      travellerId: user?.id ?? 'guest',
-      travellerName: user?.name ?? 'Guest Traveller',
-      hostId: experience.hostId,
-      hostName: experience.host.name,
-      slot: selectedSlot,
-      guests,
-      totalInr: experience.priceInr * guests,
-      notes,
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+
+  if (!experience) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-12 text-center flex flex-col gap-3">
+        <p className="font-title text-title-lg text-primary">Experience not found</p>
+        <Link to="/explore" className="text-label-lg text-primary underline">
+          Back to Explore
+        </Link>
+      </div>
+    );
+  }
+
+  const activeSlot = selectedSlot || experience.scheduleSlots[0] || '';
+
+  const handleBook = async () => {
+    setBookingError('');
+    if (!user) {
+      setBookingError('Please sign in first to submit a booking request.');
+      return;
+    }
+    if (isHostBlocked) {
+      setBookingError('You have blocked this host. Unblock them in Profile to book.');
+      return;
+    }
+    try {
+      setBookingBusy(true);
+      const booking = await submitBookingRequest({
+        experienceId: experience.id,
+        experienceTitle: experience.title,
+        travellerId: user.id,
+        travellerName: user.name,
+        hostId: experience.hostId,
+        hostName: experience.host.name,
+        slot: activeSlot,
+        guests,
+        totalInr: experience.priceInr * guests,
+        notes,
+      });
+      setConfirmedBookingId(booking.id);
+    } catch (err) {
+      setBookingError(err instanceof Error ? err.message : 'Could not submit booking.');
+    } finally {
+      setBookingBusy(false);
+    }
+  };
+
+  const handleReportSubmit = async () => {
+    if (!reportDesc.trim()) return;
+    await submitReport({
+      category: reportCategory,
+      targetLabel: `Experience: ${experience.title} (${experience.host.name})`,
+      description: reportDesc.trim(),
     });
-    setConfirmedBookingId(booking.id);
+    setReportSubmitted(true);
+    setReportDesc('');
+  };
+
+  const handleBlockHost = async () => {
+    if (!user) return;
+    await blockUser(experience.hostId);
+    setReportSubmitted(true);
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !reviewComment.trim()) return;
+    await submitReview({
+      experienceId: experience.id,
+      rating: reviewRating,
+      comment: reviewComment.trim(),
+    });
+    setReviewComment('');
+    setReviewSuccess(true);
   };
 
   return (
@@ -119,10 +189,10 @@ export function ExperienceDetailPage() {
           </section>
 
           {/* Reviews */}
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-4">
             <h2 className="font-headline text-headline-md text-primary">Traveller Reviews</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {reviews.map((rev) => (
+              {expReviews.map((rev) => (
                 <article key={rev.id} className="bg-surface-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
                   <div className="flex items-center justify-between">
                     <span className="font-title text-title-md text-on-surface">{rev.authorName}</span>
@@ -132,6 +202,46 @@ export function ExperienceDetailPage() {
                 </article>
               ))}
             </div>
+
+            {user && (
+              <form
+                onSubmit={handleReviewSubmit}
+                className="bg-surface-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-title text-title-md text-primary">Leave a Review</span>
+                  <select
+                    aria-label="Rating"
+                    value={reviewRating}
+                    onChange={(e) => setReviewRating(Number(e.target.value))}
+                    className="rounded-lg border border-outline-variant bg-surface px-2.5 py-1 text-body-md"
+                  >
+                    {[5, 4, 3, 2, 1].map((r) => (
+                      <option key={r} value={r}>{r} ★</option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  rows={2}
+                  value={reviewComment}
+                  onChange={(e) => { setReviewComment(e.target.value); setReviewSuccess(false); }}
+                  placeholder="Share your experience..."
+                  className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
+                  required
+                />
+                <div className="flex items-center justify-between">
+                  {reviewSuccess ? (
+                    <span className="text-label-md text-verified">Review saved!</span>
+                  ) : <span />}
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md"
+                  >
+                    Post Review
+                  </button>
+                </div>
+              </form>
+            )}
           </section>
         </div>
 
@@ -151,7 +261,7 @@ export function ExperienceDetailPage() {
             <label className="flex flex-col gap-1">
               <span className="text-label-md text-on-surface">Select Schedule Slot</span>
               <select
-                value={selectedSlot}
+                value={activeSlot}
                 onChange={(e) => setSelectedSlot(e.target.value)}
                 className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
               >
@@ -189,6 +299,10 @@ export function ExperienceDetailPage() {
               <strong className="text-on-surface">Reservation Request Only:</strong> No online payment is collected in this MVP. Host approval is required.
             </div>
 
+            {bookingError && (
+              <p className="text-body-md text-sos">{bookingError}</p>
+            )}
+
             {confirmedBookingId ? (
               <div className="rounded-xl bg-verified-container text-on-verified-container p-4 flex flex-col gap-1">
                 <span className="font-title text-title-md">Request Submitted!</span>
@@ -198,10 +312,13 @@ export function ExperienceDetailPage() {
             ) : (
               <button
                 type="button"
-                onClick={handleBook}
-                className="w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90"
+                disabled={bookingBusy}
+                onClick={() => void handleBook()}
+                className="w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90 disabled:opacity-60"
               >
-                Request Booking • ₹{(experience.priceInr * guests).toLocaleString('en-IN')}
+                {bookingBusy
+                  ? 'Submitting...'
+                  : `Request Booking • ₹${(experience.priceInr * guests).toLocaleString('en-IN')}`}
               </button>
             )}
 
@@ -222,8 +339,21 @@ export function ExperienceDetailPage() {
                 <p className="text-body-md text-on-surface-variant">
                   Flag unsafe behaviour or inaccurate listing details. Reports are reviewed by SafeLocal admins.
                 </p>
+                <select
+                  aria-label="Report category"
+                  value={reportCategory}
+                  onChange={(e) => setReportCategory(e.target.value as ModerationReport['category'])}
+                  className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
+                >
+                  <option value="Safety Concern">Safety Concern</option>
+                  <option value="Misleading Listing">Misleading Listing</option>
+                  <option value="Harassment">Harassment</option>
+                  <option value="Spam">Spam</option>
+                </select>
                 <textarea
                   rows={3}
+                  value={reportDesc}
+                  onChange={(e) => setReportDesc(e.target.value)}
                   placeholder="Describe the concern..."
                   className="rounded-lg border border-outline-variant p-3 text-body-md"
                 />
@@ -238,13 +368,22 @@ export function ExperienceDetailPage() {
                 Close
               </button>
               {!reportSubmitted && (
-                <button
-                  type="button"
-                  onClick={() => setReportSubmitted(true)}
-                  className="px-4 py-2 rounded-lg bg-sos text-on-sos text-label-md"
-                >
-                  Submit Report
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void handleBlockHost()}
+                    className="px-4 py-2 rounded-lg border border-sos text-sos text-label-md"
+                  >
+                    Block Host
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleReportSubmit()}
+                    className="px-4 py-2 rounded-lg bg-sos text-on-sos text-label-md"
+                  >
+                    Submit Report
+                  </button>
+                </>
               )}
             </div>
           </div>

@@ -4,7 +4,7 @@ import { useAuth } from '../../app/AuthContext';
 import { ExperienceCard } from '../../components/ExperienceCard';
 
 export function ExplorePage() {
-  const { experiences } = useAuth();
+  const { user, experiences } = useAuth();
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('All');
   const [category, setCategory] = useState('All');
@@ -12,8 +12,10 @@ export function ExplorePage() {
   const [maxDuration, setMaxDuration] = useState<number>(6);
 
   const filtered = useMemo(() => {
+    const blocked = user?.blockedIds ?? [];
     return experiences.filter((exp) => {
       if (exp.status !== 'published' || exp.host.verificationStatus !== 'approved') return false;
+      if (blocked.includes(exp.hostId)) return false;
       if (city !== 'All' && exp.city !== city) return false;
       if (category !== 'All' && exp.category !== category) return false;
       if (exp.priceInr > maxPrice) return false;
@@ -26,7 +28,7 @@ export function ExplorePage() {
       }
       return true;
     });
-  }, [query, city, category, maxPrice, maxDuration]);
+  }, [experiences, user?.blockedIds, query, city, category, maxPrice, maxDuration]);
 
   const resetFilters = () => {
     setQuery('');

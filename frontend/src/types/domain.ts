@@ -17,6 +17,7 @@ export interface UserProfile {
   hostVerificationStatus: HostVerificationStatus;
   hostDecisionReason?: string;
   guardianAvailable?: boolean;
+  blockedIds?: string[];
 }
 
 export interface HostSummary {
@@ -143,4 +144,13 @@ export interface AuditEvent {
   target: string;
   reason?: string;
   timestamp: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'booking' | 'sos' | 'system';
+  read: boolean;
+  createdAt: string;
 }

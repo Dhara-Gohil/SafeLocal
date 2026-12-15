@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ShieldAlert, Menu, X, Compass, Sparkles, ShieldCheck, UserCheck, LayoutDashboard } from 'lucide-react';
+import { ShieldAlert, Menu, X, Compass, Sparkles, ShieldCheck, UserCheck, LayoutDashboard, Bell, User } from 'lucide-react';
 import { useAuth } from '../app/AuthContext';
 import type { UserRole } from '../types/domain';
 
 export function Navbar() {
-  const { user, switchPortal, signOut } = useAuth();
+  const { user, notifications, markNotificationRead, switchPortal, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const navigate = useNavigate();
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handlePortalChange = (portal: UserRole) => {
     switchPortal(portal);
@@ -108,6 +110,53 @@ export function Navbar() {
             </div>
           )}
 
+          {user && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((v) => !v)}
+                aria-label="Notifications"
+                className="relative p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-low"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-sos text-on-sos text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 bg-surface-lowest border border-outline-variant rounded-xl shadow-lg p-3 z-50 flex flex-col gap-2">
+                  <div className="flex items-center justify-between border-b border-outline-variant pb-2">
+                    <span className="font-title text-title-md text-primary">Notifications</span>
+                    <span className="text-label-sm text-on-surface-variant">{unreadCount} unread</span>
+                  </div>
+                  {notifications.length === 0 ? (
+                    <p className="text-body-md text-on-surface-variant py-2">No notifications yet.</p>
+                  ) : (
+                    <div className="max-h-64 overflow-y-auto flex flex-col gap-2">
+                      {notifications.slice(0, 6).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => void markNotificationRead(n.id)}
+                          className={`text-left p-2 rounded-lg border text-body-md ${
+                            n.read
+                              ? 'border-outline-variant/50 bg-surface'
+                              : 'border-primary/40 bg-primary-tint/40'
+                          }`}
+                        >
+                          <div className="font-semibold text-label-md text-primary">{n.title}</div>
+                          <div className="text-label-sm text-on-surface-variant">{n.message}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <Link
             to="/sos-demo"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sos text-on-sos text-label-md hover:opacity-90 transition-opacity"
@@ -117,16 +166,26 @@ export function Navbar() {
           </Link>
 
           {user ? (
-            <button
-              type="button"
-              onClick={() => {
-                signOut();
-                navigate('/login');
-              }}
-              className="hidden md:inline-flex px-3 py-2 rounded-lg border border-outline-variant text-label-md text-on-surface hover:bg-surface-low"
-            >
-              Sign out
-            </button>
+            <>
+              <Link
+                to="/profile"
+                aria-label="Profile"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-outline-variant text-label-md text-on-surface hover:bg-surface-low"
+              >
+                <User className="w-4 h-4" />
+                <span>{user.name.split(' ')[0]}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  void signOut();
+                  navigate('/login');
+                }}
+                className="hidden md:inline-flex px-3 py-2 rounded-lg border border-outline-variant text-label-md text-on-surface hover:bg-surface-low"
+              >
+                Sign out
+              </button>
+            </>
           ) : (
             <Link
               to="/login"

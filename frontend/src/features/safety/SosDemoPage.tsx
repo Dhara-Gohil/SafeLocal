@@ -1,19 +1,50 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Info, MapPin, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Info, MapPin, Phone, ShieldAlert, XCircle } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
+
+const OFFICIAL_HELP_DIRECTORY = [
+  {
+    name: 'National Emergency Number',
+    number: '112',
+    jurisdiction: 'All India',
+    source: 'Ministry of Home Affairs (ERSS)',
+    lastReviewed: 'Dec 2026',
+  },
+  {
+    name: 'Women Helpline (All India)',
+    number: '1091 / 181',
+    jurisdiction: 'All India (State Police / WCD)',
+    source: 'National Commission for Women / State WCD',
+    lastReviewed: 'Dec 2026',
+  },
+  {
+    name: 'Rajasthan Police Tourist Helpline',
+    number: '1363 / 0141-2607075',
+    jurisdiction: 'Jaipur & Rajasthan',
+    source: 'Rajasthan Tourism & Police Department',
+    lastReviewed: 'Dec 2026',
+  },
+];
 
 export function SosDemoPage() {
   const { activeSos, startSosDemo, escalateSosDemo, resolveSosDemo } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(120);
   const [syntheticLocation, setSyntheticLocation] = useState('Hawa Mahal Rd, Jaipur (Synthetic Demo Pin)');
+  const [geoNote, setGeoNote] = useState('');
+
+  // Check-in timer (FR-049)
+  const [checkInDurationSec, setCheckInDurationSec] = useState(1800);
+  const [checkInActive, setCheckInActive] = useState(false);
+  const [checkInRemaining, setCheckInRemaining] = useState(1800);
+  const [checkInMissed, setCheckInMissed] = useState(false);
 
   useEffect(() => {
     if (!activeSos || activeSos.status !== 'notifying') return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
-          escalateSosDemo();
+          void escalateSosDemo();
           return 0;
         }
         return prev - 1;
@@ -22,10 +53,51 @@ export function SosDemoPage() {
     return () => clearInterval(timer);
   }, [activeSos, escalateSosDemo]);
 
-  const handleStart = () => {
+  useEffect(() => {
+    if (!checkInActive) return;
+    const timer = setInterval(() => {
+      setCheckInRemaining((prev) => {
+        if (prev <= 1) {
+          setCheckInActive(false);
+          setCheckInMissed(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [checkInActive]);
+
+  const handleUseBrowserLocation = () => {
+    setGeoNote('');
+    if (!('geolocation' in navigator)) {
+      setGeoNote('Geolocation unavailable in this browser. Using manual label.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setSyntheticLocation(
+          `Browser Pin (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`
+        );
+        setGeoNote('Captured current browser coordinates for this session.');
+      },
+      () => {
+        setGeoNote('Location permission denied. You can still enter a manual location label.');
+      },
+      { timeout: 6000 }
+    );
+  };
+
+  const handleStart = async () => {
     setSecondsLeft(120);
-    startSosDemo(syntheticLocation);
+    await startSosDemo(syntheticLocation);
     setConfirmOpen(false);
+  };
+
+  const startCheckIn = () => {
+    setCheckInMissed(false);
+    setCheckInRemaining(checkInDurationSec);
+    setCheckInActive(true);
   };
 
   const formatTimer = (sec: number) => {
@@ -74,15 +146,25 @@ export function SosDemoPage() {
           <p className="text-body-md text-on-surface-variant">
             Test the full lifecycle: alert creation → matching up to 3 opted-in Jaipur test guardians → atomic acceptance in Host Dashboard → resolution.
           </p>
-          <label className="flex flex-col gap-1 max-w-md">
-            <span className="text-label-md">Synthetic Demo Location Label</span>
-            <input
-              type="text"
-              value={syntheticLocation}
-              onChange={(e) => setSyntheticLocation(e.target.value)}
-              className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
-            />
-          </label>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1 flex-1 min-w-[260px]">
+              <span className="text-label-md">Demo Location Label</span>
+              <input
+                type="text"
+                value={syntheticLocation}
+                onChange={(e) => setSyntheticLocation(e.target.value)}
+                className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={handleUseBrowserLocation}
+              className="px-4 py-2 rounded-lg border border-outline-variant text-label-md hover:bg-surface-low inline-flex items-center gap-1.5"
+            >
+              <MapPin className="w-4 h-4 text-primary" /> Use Browser Location
+            </button>
+          </div>
+          {geoNote && <p className="text-label-sm text-on-surface-variant">{geoNote}</p>}
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
@@ -134,14 +216,14 @@ export function SosDemoPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => resolveSosDemo('resolved')}
+                onClick={() => void resolveSosDemo('resolved')}
                 className="px-5 py-2.5 rounded-xl bg-verified text-on-primary text-label-md inline-flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" /> I&apos;m Safe / Resolve
               </button>
               <button
                 type="button"
-                onClick={() => resolveSosDemo('cancelled')}
+                onClick={() => void resolveSosDemo('cancelled')}
                 className="px-5 py-2.5 rounded-xl border border-outline-variant text-label-md inline-flex items-center gap-1.5"
               >
                 <XCircle className="w-4 h-4" /> Cancel False Alarm
@@ -149,7 +231,7 @@ export function SosDemoPage() {
               {activeSos.status === 'notifying' && (
                 <button
                   type="button"
-                  onClick={escalateSosDemo}
+                  onClick={() => void escalateSosDemo()}
                   className="px-4 py-2.5 rounded-xl bg-warning-container text-on-warning-container text-label-md"
                 >
                   Simulate Timeout Escalation
@@ -172,6 +254,101 @@ export function SosDemoPage() {
         </div>
       )}
 
+      {/* Safety Check-In Timer (FR-049) */}
+      <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-title text-title-lg text-primary inline-flex items-center gap-2">
+            <Clock className="w-5 h-5" /> Safety Check-In Timer
+          </h2>
+          {checkInActive && (
+            <span className="font-mono text-mono-md px-3 py-1 rounded-full bg-primary-tint text-primary tabular-nums">
+              Next check-in: {formatTimer(checkInRemaining)}
+            </span>
+          )}
+        </div>
+        <p className="text-body-md text-on-surface-variant">
+          Set a timed check-in reminder during a solo walk. If missed, SafeLocal prompts escalation to your emergency contacts or SOS demo.
+        </p>
+
+        {checkInMissed && (
+          <div className="rounded-xl bg-sos-container text-on-sos-container p-4 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-body-md font-semibold">
+              Check-in missed! Confirm you are safe or trigger the SOS demo workflow.
+            </span>
+            <button
+              type="button"
+              onClick={() => setCheckInMissed(false)}
+              className="px-3 py-1.5 rounded-lg bg-verified text-on-primary text-label-sm"
+            >
+              I&apos;m Safe
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            aria-label="Check-in interval"
+            value={checkInDurationSec}
+            onChange={(e) => setCheckInDurationSec(Number(e.target.value))}
+            disabled={checkInActive}
+            className="rounded-lg border border-outline-variant bg-surface px-3 py-2 text-body-md"
+          >
+            <option value={10}>10 sec (Quick Test)</option>
+            <option value={900}>15 minutes</option>
+            <option value={1800}>30 minutes</option>
+            <option value={3600}>60 minutes</option>
+          </select>
+
+          {checkInActive ? (
+            <>
+              <button
+                type="button"
+                onClick={startCheckIn}
+                className="px-4 py-2 rounded-lg bg-verified text-on-primary text-label-md"
+              >
+                I&apos;m Checked In (Reset)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCheckInActive(false)}
+                className="px-4 py-2 rounded-lg border border-outline-variant text-label-md"
+              >
+                Stop Timer
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={startCheckIn}
+              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md"
+            >
+              Start Check-In Timer
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Verified Official Help Directory (FR-050) */}
+      <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+        <h2 className="font-title text-title-lg text-primary inline-flex items-center gap-2">
+          <Phone className="w-5 h-5" /> Official Emergency &amp; Help Directory
+        </h2>
+        <p className="text-body-md text-on-surface-variant">
+          Informational reference only (dial directly from your phone). Verified source, jurisdiction, and review date are shown below.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {OFFICIAL_HELP_DIRECTORY.map((item) => (
+            <div key={item.name} className="rounded-xl border border-outline-variant p-4 flex flex-col gap-1">
+              <span className="font-mono text-title-lg font-bold text-sos">{item.number}</span>
+              <h3 className="font-title text-title-md text-on-surface">{item.name}</h3>
+              <p className="text-label-sm text-on-surface-variant">Jurisdiction: {item.jurisdiction}</p>
+              <p className="text-label-sm text-on-surface-variant">Source: {item.source}</p>
+              <p className="text-label-sm text-on-surface-variant">Last reviewed: {item.lastReviewed}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Deliberate Confirmation Modal */}
       {confirmOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -190,7 +367,7 @@ export function SosDemoPage() {
               </button>
               <button
                 type="button"
-                onClick={handleStart}
+                onClick={() => void handleStart()}
                 className="px-4 py-2 rounded-lg bg-sos text-on-sos text-label-md"
               >
                 Confirm &amp; Start Demo

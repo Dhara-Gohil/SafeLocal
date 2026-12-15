@@ -3,6 +3,13 @@ import { Link } from 'react-router-dom';
 import { Info, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 
+interface AiDayPlan {
+  day: number;
+  title: string;
+  summary: string;
+  recommendedExperienceIds: string[];
+}
+
 export function AiTripPlannerPage() {
   const { experiences } = useAuth();
   const [city, setCity] = useState('Jaipur');
@@ -13,6 +20,9 @@ export function AiTripPlannerPage() {
     'Daylight walks, well-lit evening bazaars, women-hosted craft studios.'
   );
   const [planSeed, setPlanSeed] = useState(1);
+  const [aiDays, setAiDays] = useState<AiDayPlan[] | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [aiNote, setAiNote] = useState('');
 
   const toggleInterest = (tag: string) => {
     setInterests((prev) =>
@@ -20,7 +30,7 @@ export function AiTripPlannerPage() {
     );
   };
 
-  // Ground recommendations strictly in eligible published experiences
+  // Ground recommendations strictly in eligible published experiences (FR-062)
   const groundedExperiences = experiences.filter(
     (e) =>
       e.city === city &&
@@ -29,8 +39,77 @@ export function AiTripPlannerPage() {
       e.priceInr <= budgetInr
   );
 
-  const day1Exp = groundedExperiences[0];
-  const day2Exp = groundedExperiences[1] ?? groundedExperiences[0];
+  const handleGenerate = async () => {
+    setPlanSeed((s) => s + 1);
+    setAiNote('');
+
+    const apiKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
+    if (!apiKey || apiKey === 'your-gemini-api-key') {
+      setAiDays(null);
+      setAiNote('Using local grounded planner (add VITE_GEMINI_API_KEY in frontend/.env for live Gemini AI).');
+      return;
+    }
+
+    const inventoryPayload = groundedExperiences.map((e) => ({
+      id: e.id,
+      title: e.title,
+      category: e.category,
+      priceInr: e.priceInr,
+      durationHours: e.durationHours,
+    }));
+    const validIds = new Set(inventoryPayload.map((i) => i.id));
+
+    const prompt = `Create a ${days}-day solo women-friendly itinerary for ${city} with max budget ₹${budgetInr} per experience, interests: ${interests.join(', ') || 'General'}, preferences: "${preferences}".
+Only recommend bookable SafeLocal experiences from this exact JSON inventory (use exact id values, never invent IDs): ${JSON.stringify(inventoryPayload)}.
+Return strict JSON: {"days":[{"day":1,"title":"...","summary":"...","recommendedExperienceIds":["..."]}]}`;
+
+    try {
+      setLoadingAi(true);
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' },
+          }),
+        }
+      );
+
+      if (!resp.ok) {
+        throw new Error(`Gemini API returned ${resp.status}`);
+      }
+
+      const payload = (await resp.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text ?? '{"days":[]}';
+      const parsed = JSON.parse(rawText) as { days?: AiDayPlan[] };
+
+      const sanitized = (parsed.days ?? []).slice(0, days).map((d, idx) => ({
+        day: d.day || idx + 1,
+        title: d.title || `Day ${idx + 1} in ${city}`,
+        summary: d.summary || 'Daylight exploration with verified local stops.',
+        recommendedExperienceIds: (d.recommendedExperienceIds ?? []).filter((id) =>
+          validIds.has(id)
+        ),
+      }));
+
+      setAiDays(sanitized.length > 0 ? sanitized : null);
+      setAiNote('Generated live with Gemini 2.0 Flash, grounded in verified SafeLocal inventory.');
+    } catch (err) {
+      setAiDays(null);
+      setAiNote(
+        `Live AI unavailable (${err instanceof Error ? err.message : 'network error'}). Showing grounded fallback plan.`
+      );
+    } finally {
+      setLoadingAi(false);
+    }
+  };
+
+  const fallbackDay1 = groundedExperiences[0];
+  const fallbackDay2 = groundedExperiences[1] ?? groundedExperiences[0];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
@@ -121,65 +200,87 @@ export function AiTripPlannerPage() {
 
           <button
             type="button"
-            onClick={() => setPlanSeed((s) => s + 1)}
-            className="w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90 inline-flex items-center justify-center gap-2"
+            disabled={loadingAi}
+            onClick={() => void handleGenerate()}
+            className="w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90 inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            <Sparkles className="w-4 h-4" /> Regenerate Itinerary
+            <Sparkles className="w-4 h-4" />
+            <span>{loadingAi ? 'Generating with Gemini...' : 'Generate / Regenerate Itinerary'}</span>
           </button>
         </aside>
 
         {/* Right Itinerary */}
         <section className="lg:col-span-8 flex flex-col gap-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-headline text-headline-md text-primary">
-                Your {days}-Day {city} Plan (v{planSeed})
-              </h2>
-              <p className="text-body-md text-on-surface-variant">
-                Assumptions: Daylight-first pacing • Budget ≤ ₹{budgetInr.toLocaleString('en-IN')}/exp • {interests.join(', ') || 'General'}
-              </p>
-            </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="font-headline text-headline-md text-primary">
+              Your {days}-Day {city} Plan (v{planSeed})
+            </h2>
+            <p className="text-body-md text-on-surface-variant">
+              Assumptions: Daylight-first pacing • Budget ≤ ₹{budgetInr.toLocaleString('en-IN')}/exp • {interests.join(', ') || 'General'}
+            </p>
+            {aiNote && <p className="text-label-sm text-primary">{aiNote}</p>}
           </div>
 
-          {Array.from({ length: days }).map((_, idx) => {
-            const matched = idx === 0 ? day1Exp : day2Exp;
+          {(aiDays ?? Array.from({ length: days }).map((_, idx) => ({
+            day: idx + 1,
+            title: idx === 0 ? 'Amer & Heritage Courtyards' : 'Artisan Studios & Bazaars',
+            summary:
+              'Relaxed daylight exploration with cafe and museum stops in well-trafficked C-Scheme / Johari Bazaar before dusk.',
+            recommendedExperienceIds:
+              idx === 0
+                ? fallbackDay1
+                  ? [fallbackDay1.id]
+                  : []
+                : fallbackDay2
+                ? [fallbackDay2.id]
+                : [],
+          }))).map((dayPlan) => {
+            const matchedExps = dayPlan.recommendedExperienceIds
+              .map((expId) => groundedExperiences.find((e) => e.id === expId))
+              .filter((e): e is NonNullable<typeof e> => Boolean(e));
+
             return (
               <article
-                key={idx}
+                key={dayPlan.day}
                 className="bg-surface-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-4"
               >
                 <div className="flex items-center justify-between border-b border-outline-variant pb-2">
                   <h3 className="font-title text-title-lg text-primary">
-                    Day {idx + 1} — {idx === 0 ? 'Amer & Heritage Courtyards' : 'Artisan Studios & Bazaars'}
+                    Day {dayPlan.day} — {dayPlan.title}
                   </h3>
                   <span className="font-mono text-label-md text-on-surface-variant">06:30 – 17:30</span>
                 </div>
 
-                {matched ? (
-                  <div className="rounded-xl border border-outline-variant bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={matched.coverUrl}
-                        alt={matched.title}
-                        className="w-20 h-16 rounded-lg object-cover shrink-0"
-                      />
-                      <div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-verified-container text-on-verified-container text-label-sm">
-                          <ShieldCheck className="w-3 h-3" /> Verified SafeLocal • {matched.host.name}
-                        </span>
-                        <h4 className="font-title text-title-md text-on-surface mt-1">{matched.title}</h4>
-                        <p className="text-body-md text-on-surface-variant tabular-nums">
-                          {matched.durationHours}h • ₹{matched.priceInr.toLocaleString('en-IN')}
-                        </p>
-                      </div>
-                    </div>
-                    <Link
-                      to={`/experiences/${matched.id}`}
-                      className="px-4 py-2 rounded-lg bg-secondary text-on-secondary text-label-md shrink-0 text-center"
+                {matchedExps.length > 0 ? (
+                  matchedExps.map((matched) => (
+                    <div
+                      key={matched.id}
+                      className="rounded-xl border border-outline-variant bg-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
-                      Request Slot
-                    </Link>
-                  </div>
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={matched.coverUrl}
+                          alt={matched.title}
+                          className="w-20 h-16 rounded-lg object-cover shrink-0"
+                        />
+                        <div>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-verified-container text-on-verified-container text-label-sm">
+                            <ShieldCheck className="w-3 h-3" /> Verified SafeLocal • {matched.host.name}
+                          </span>
+                          <h4 className="font-title text-title-md text-on-surface mt-1">{matched.title}</h4>
+                          <p className="text-body-md text-on-surface-variant tabular-nums">
+                            {matched.durationHours}h • ₹{matched.priceInr.toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/experiences/${matched.id}`}
+                        className="px-4 py-2 rounded-lg bg-secondary text-on-secondary text-label-md shrink-0 text-center"
+                      >
+                        Request Slot
+                      </Link>
+                    </div>
+                  ))
                 ) : (
                   <p className="text-body-md text-on-surface-variant">
                     No published experiences match your ₹{budgetInr} budget filter. Try increasing your budget.
@@ -187,7 +288,7 @@ export function AiTripPlannerPage() {
                 )}
 
                 <div className="pl-4 border-l-2 border-outline-variant text-body-md text-on-surface-variant">
-                  <strong className="text-on-surface">Afternoon Suggestion:</strong> Relaxed cafe &amp; museum visit in well-trafficked C-Scheme / Johari Bazaar before dusk.
+                  <strong className="text-on-surface">Day Notes:</strong> {dayPlan.summary}
                 </div>
               </article>
             );

@@ -1,13 +1,23 @@
 import { useState } from 'react';
-import { Lock, ShieldCheck, ClipboardList } from 'lucide-react';
+import { Lock, ShieldCheck, ClipboardList, Database } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 
 export function AdminVerificationPage() {
-  const { applications, experiences, bookings, reports, activeSos, auditEvents, reviewHostApplication } =
-    useAuth();
+  const {
+    isFirebaseMode,
+    applications,
+    experiences,
+    bookings,
+    reports,
+    activeSos,
+    auditEvents,
+    reviewHostApplication,
+    seedDatabase,
+  } = useAuth();
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [selectedId, setSelectedId] = useState<string>(applications[0]?.id ?? '');
   const [reason, setReason] = useState('');
+  const [seedStatus, setSeedStatus] = useState('');
 
   const filteredApps = applications.filter((a) =>
     filterStatus === 'all' ? true : a.status === filterStatus
@@ -17,30 +27,55 @@ export function AdminVerificationPage() {
   const pendingCount = applications.filter((a) => a.status === 'pending').length;
   const openReportsCount = reports.filter((r) => r.status === 'open').length;
 
-  const handleDecision = (decision: 'approved' | 'needs_changes' | 'rejected') => {
+  const handleDecision = async (decision: 'approved' | 'needs_changes' | 'rejected') => {
     if (!selectedApp) return;
     const finalReason =
       reason.trim() ||
       (decision === 'approved'
         ? 'Synthetic verification checks passed.'
         : 'Additional details required.');
-    reviewHostApplication(selectedApp.id, decision, finalReason);
+    await reviewHostApplication(selectedApp.id, decision, finalReason);
     setReason('');
+  };
+
+  const handleSeed = async () => {
+    try {
+      setSeedStatus('Seeding Firestore...');
+      await seedDatabase();
+      setSeedStatus('Initial Jaipur data seeded to Firestore!');
+    } catch (err) {
+      setSeedStatus(err instanceof Error ? err.message : 'Failed to seed database.');
+    }
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
-      <div>
-        <h1 className="font-headline text-headline-lg text-primary">Admin Host Verification Queue</h1>
-        <p className="text-body-md text-on-surface-variant">
-          Privileged admin workspace. Sensitive document access and every decision are recorded in the audit log.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-headline text-headline-lg text-primary">Admin Host Verification Queue</h1>
+          <p className="text-body-md text-on-surface-variant">
+            Privileged admin workspace. Sensitive document access and every decision are recorded in the audit log.
+          </p>
+        </div>
+
+        {isFirebaseMode && (
+          <div className="flex items-center gap-3">
+            {seedStatus && <span className="text-label-sm text-primary">{seedStatus}</span>}
+            <button
+              type="button"
+              onClick={() => void handleSeed()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md hover:opacity-90"
+            >
+              <Database className="w-4 h-4" /> Seed Initial Demo Data
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 6 KPI Cards */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: 'Users (Demo)', value: '2,418', color: 'text-primary' },
+          { label: 'Applications', value: String(applications.length), color: 'text-primary' },
           { label: 'Pending Apps', value: String(pendingCount), color: 'text-warning' },
           { label: 'Experiences', value: String(experiences.length), color: 'text-primary' },
           { label: 'Bookings', value: String(bookings.length), color: 'text-primary' },
@@ -148,21 +183,21 @@ export function AdminVerificationPage() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => handleDecision('approved')}
+                  onClick={() => void handleDecision('approved')}
                   className="flex-1 py-2 px-3 rounded-lg bg-verified text-on-primary text-label-md inline-flex items-center justify-center gap-1"
                 >
                   <ShieldCheck className="w-4 h-4" /> Approve
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDecision('needs_changes')}
+                  onClick={() => void handleDecision('needs_changes')}
                   className="flex-1 py-2 px-3 rounded-lg bg-warning text-on-warning text-label-md"
                 >
                   Request Changes
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDecision('rejected')}
+                  onClick={() => void handleDecision('rejected')}
                   className="flex-1 py-2 px-3 rounded-lg bg-sos text-on-sos text-label-md"
                 >
                   Reject

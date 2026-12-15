@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './app/AuthContext';
 import { Navbar } from './components/Navbar';
 import { LoginPage } from './features/auth/LoginPage';
+import { ProfilePage } from './features/auth/ProfilePage';
 import { TravellerHomePage } from './features/traveller/TravellerHomePage';
 import { ExplorePage } from './features/traveller/ExplorePage';
 import { ExperienceDetailPage } from './features/traveller/ExperienceDetailPage';
@@ -27,6 +28,7 @@ export function App() {
             <main className="flex-1">
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/" element={<TravellerHomePage />} />
                 <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/experiences/:id" element={<ExperienceDetailPage />} />
@@ -36,6 +38,7 @@ export function App() {
                 <Route path="/host" element={<HostDashboardPage />} />
                 <Route path="/host/apply" element={<HostApplicationPage />} />
                 <Route path="/host/experiences/new" element={<CreateExperiencePage />} />
+                <Route path="/host/experiences/:id/edit" element={<CreateExperiencePage />} />
                 <Route path="/admin/verification" element={<AdminVerificationPage />} />
                 <Route path="/admin/reports" element={<AdminReportsPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

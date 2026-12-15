@@ -10,11 +10,13 @@ export function HostDashboardPage() {
     activeSos,
     toggleGuardianAvailability,
     updateBookingStatus,
+    toggleExperienceStatus,
     respondSosDemo,
   } = useAuth();
 
   const isApproved = user?.hostVerificationStatus === 'approved';
   const guardianOn = Boolean(user?.guardianAvailable);
+  const targetGuardianId = activeSos?.notifiedGuardians[0]?.hostId ?? 'host-meera';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
@@ -42,7 +44,7 @@ export function HostDashboardPage() {
           <button
             type="button"
             disabled={!isApproved}
-            onClick={toggleGuardianAvailability}
+            onClick={() => void toggleGuardianAvailability()}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-label-md transition-colors disabled:opacity-50 ${
               guardianOn
                 ? 'bg-verified-container text-on-verified-container border-verified/30'
@@ -94,14 +96,14 @@ export function HostDashboardPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => respondSosDemo('host-meera', 'declined')}
+                  onClick={() => void respondSosDemo(targetGuardianId, 'declined')}
                   className="px-4 py-2 rounded-lg border border-outline-variant bg-surface-lowest text-label-md"
                 >
                   Decline
                 </button>
                 <button
                   type="button"
-                  onClick={() => respondSosDemo('host-meera', 'accepted')}
+                  onClick={() => void respondSosDemo(targetGuardianId, 'accepted')}
                   className="px-4 py-2 rounded-lg bg-verified text-on-primary text-label-md"
                 >
                   Accept Demo Alert
@@ -160,14 +162,14 @@ export function HostDashboardPage() {
                         <>
                           <button
                             type="button"
-                            onClick={() => updateBookingStatus(b.id, 'approved')}
+                            onClick={() => void updateBookingStatus(b.id, 'approved')}
                             className="px-3 py-1 rounded bg-verified text-on-primary text-label-sm"
                           >
                             Approve
                           </button>
                           <button
                             type="button"
-                            onClick={() => updateBookingStatus(b.id, 'declined')}
+                            onClick={() => void updateBookingStatus(b.id, 'declined')}
                             className="px-3 py-1 rounded border border-outline-variant text-label-sm"
                           >
                             Decline
@@ -177,7 +179,7 @@ export function HostDashboardPage() {
                       {b.status === 'approved' && (
                         <button
                           type="button"
-                          onClick={() => updateBookingStatus(b.id, 'completed')}
+                          onClick={() => void updateBookingStatus(b.id, 'completed')}
                           className="px-3 py-1 rounded bg-primary text-on-primary text-label-sm"
                         >
                           Mark Completed
@@ -195,16 +197,41 @@ export function HostDashboardPage() {
       {/* My Experiences */}
       <section className="flex flex-col gap-4">
         <h2 className="font-title text-title-lg text-primary inline-flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-verified" /> Published Experiences ({experiences.length})
+          <ShieldCheck className="w-5 h-5 text-verified" /> Managed Experiences ({experiences.length})
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {experiences.map((exp) => (
-            <div key={exp.id} className="bg-surface-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-2">
-              <span className="text-label-sm text-primary">{exp.category}</span>
-              <h3 className="font-title text-title-md text-on-surface">{exp.title}</h3>
-              <p className="text-body-md text-on-surface-variant">
-                ₹{exp.priceInr.toLocaleString('en-IN')} • {exp.durationHours}h • Cap {exp.capacity}
-              </p>
+            <div key={exp.id} className="bg-surface-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-2 justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-label-sm text-primary">{exp.category}</span>
+                  <span className="text-label-sm capitalize px-2 py-0.5 rounded-full bg-surface-low">{exp.status}</span>
+                </div>
+                <h3 className="font-title text-title-md text-on-surface mt-1">{exp.title}</h3>
+                <p className="text-body-md text-on-surface-variant">
+                  ₹{exp.priceInr.toLocaleString('en-IN')} • {exp.durationHours}h • Cap {exp.capacity}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 mt-2">
+                <Link
+                  to={`/host/experiences/${exp.id}/edit`}
+                  className="px-3 py-1 rounded-lg border border-outline-variant text-label-sm hover:bg-surface-low"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void toggleExperienceStatus(
+                      exp.id,
+                      exp.status === 'published' ? 'unpublished' : 'published'
+                    )
+                  }
+                  className="px-3 py-1 rounded-lg border border-outline-variant text-label-sm hover:bg-surface-low"
+                >
+                  {exp.status === 'published' ? 'Unpublish' : 'Publish'}
+                </button>
+              </div>
             </div>
           ))}
         </div>

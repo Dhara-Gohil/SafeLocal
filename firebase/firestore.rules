@@ -6,25 +6,37 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && request.auth.token.admin == true;
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.roles.hasAny(['admin']))
+      );
     }
 
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Users: owner can read/update safe profile fields; roles cannot be self-elevated
+    // Users: owner can read/update safe profile fields; roles cannot be self-elevated to admin
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && !('roles' in request.resource.data);
-      allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['roles', 'hostVerificationStatus']);
-      allow write: if isAdmin();
+      allow create: if isOwner(userId) && (
+        !('roles' in request.resource.data) ||
+        request.resource.data.roles.hasOnly(['traveller', 'host'])
+      );
+      allow update: if (isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['roles', 'hostVerificationStatus'])) || isAdmin();
+      allow delete: if isAdmin();
     }
 
-    // Hosts public profile: readable by signed-in users; private fields live in hostApplications
+    // Hosts public profile: readable publicly; approved host can toggle guardianAvailable
     match /hosts/{hostId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (
+        isOwner(hostId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['verificationStatus', 'badges', 'rating', 'reviewCount', 'hostedCount'])
+      );
+      allow delete: if isAdmin();
     }
 
     // Host Applications: private to applicant & admin
@@ -34,23 +46,42 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Experiences: published experiences readable; writes restricted to approved hosts or backend
+    // Experiences: published experiences readable; writes restricted to approved hosts or admin
     match /experiences/{expId} {
       allow read: if resource.data.status == 'published' || isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
-      allow create: if isSignedIn()
+      allow create: if isAdmin() || (
+        isSignedIn()
         && request.resource.data.hostId == request.auth.uid
-        && get(/databases/$(database)/documents/hosts/$(request.auth.uid)).data.verificationStatus == 'approved';
+        && get(/databases/$(database)/documents/hosts/$(request.auth.uid)).data.verificationStatus == 'approved'
+      );
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.hostId == request.auth.uid);
     }
 
-    // Bookings: readable by traveller, host, or admin; state changes via Cloud Functions transactions
+    // Reviews: public read, signed-in traveller create
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.reviewerId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Bookings: readable by traveller, host, or admin; state transitions enforced by rules
     match /bookings/{bookingId} {
       allow read: if isAdmin() || (isSignedIn() && (resource.data.travellerId == request.auth.uid || resource.data.hostId == request.auth.uid));
-      allow write: if false; // Enforced via Functions v2 transactions
+      allow create: if isSignedIn() && request.resource.data.travellerId == request.auth.uid && request.resource.data.status == 'requested';
+      allow update: if isAdmin() || (isSignedIn() && (
+        (resource.data.hostId == request.auth.uid && request.resource.data.status in ['approved', 'declined', 'completed']) ||
+        (resource.data.travellerId == request.auth.uid && request.resource.data.status == 'cancelled')
+      ));
+      allow delete: if isAdmin();
     }
 
     // Emergency Contacts: strictly private to owning traveller
     match /users/{userId}/emergencyContacts/{contactId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // In-App Notifications: private to owning user
+    match /users/{userId}/notifications/{notifId} {
       allow read, write: if isOwner(userId);
     }
 
@@ -61,18 +92,22 @@ service cloud.firestore {
         resource.data.status in ['created', 'notifying', 'accepted', 'escalated'] &&
         (resource.data.travellerId == request.auth.uid || request.auth.uid in resource.data.notifiedGuardianIds)
       );
-      allow write: if false; // Enforced via Functions v2
+      allow create: if isSignedIn() && request.resource.data.travellerId == request.auth.uid;
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        (resource.data.travellerId == request.auth.uid || request.auth.uid in resource.data.notifiedGuardianIds)
+      );
+      allow delete: if isAdmin();
     }
 
     // Reports & Audit Events
     match /safetyReports/{reportId} {
       allow create: if isSignedIn() && request.resource.data.reporterId == request.auth.uid;
-      allow read, update: if isAdmin();
+      allow read, update: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
     }
 
     match /auditEvents/{eventId} {
-      allow read: if isAdmin();
-      allow write: if false; // Backend Admin SDK only
+      allow read, create: if isAdmin();
     }
   }
 }

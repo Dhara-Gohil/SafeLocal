@@ -1,20 +1,49 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, MapPin, ShieldAlert, ShieldCheck, Sparkles, Info } from 'lucide-react';
-import { MOCK_HOSTS } from '../../services/mockData';
 import { ExperienceCard } from '../../components/ExperienceCard';
 import { useAuth } from '../../app/AuthContext';
 
 export function TravellerHomePage() {
-  const { user, bookings, experiences } = useAuth();
+  const { user, hosts, bookings, experiences, updateBookingStatus } = useAuth();
   const [city, setCity] = useState(user?.city ?? 'Jaipur');
-  const [locationGranted, setLocationGranted] = useState(false);
+  const [locationStatus, setLocationStatus] = useState<'off' | 'granted' | 'denied'>('off');
+  const [coordsLabel, setCoordsLabel] = useState('');
 
-  const availableGuardians = Object.values(MOCK_HOSTS).filter(
-    (h) => h.city === city && h.verificationStatus === 'approved' && h.guardianAvailable
+  const blockedIds = user?.blockedIds ?? [];
+  const availableGuardians = hosts.filter(
+    (h) =>
+      h.city === city &&
+      h.verificationStatus === 'approved' &&
+      h.guardianAvailable &&
+      !blockedIds.includes(h.id)
   );
 
-  const cityExperiences = experiences.filter((e) => e.city === city && e.status === 'published');
+  const cityExperiences = experiences.filter(
+    (e) => e.city === city && e.status === 'published' && !blockedIds.includes(e.hostId)
+  );
+
+  const handleRequestLocation = () => {
+    if (locationStatus === 'granted') {
+      setLocationStatus('off');
+      setCoordsLabel('');
+      return;
+    }
+    if (!('geolocation' in navigator)) {
+      setLocationStatus('denied');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocationStatus('granted');
+        setCoordsLabel(`${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`);
+      },
+      () => {
+        setLocationStatus('denied');
+      },
+      { timeout: 6000 }
+    );
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-10">
@@ -36,14 +65,21 @@ export function TravellerHomePage() {
 
           <button
             type="button"
-            onClick={() => setLocationGranted((v) => !v)}
+            onClick={handleRequestLocation}
+            title="Optional: share approximate location for nearby guardian discovery"
             className={`px-3 py-1.5 rounded-full text-label-sm border transition-colors ${
-              locationGranted
+              locationStatus === 'granted'
                 ? 'bg-verified-container text-on-verified-container border-verified/30'
+                : locationStatus === 'denied'
+                ? 'bg-warning-container text-on-warning-container border-warning/30'
                 : 'bg-surface-low text-on-surface-variant border-outline-variant'
             }`}
           >
-            {locationGranted ? 'Location: On-Demand Ready' : 'Location: Off (SOS-only)'}
+            {locationStatus === 'granted'
+              ? `Location: Ready (${coordsLabel})`
+              : locationStatus === 'denied'
+              ? 'Location: Denied (Non-location features active)'
+              : 'Location: Off (Tap to allow)'}
           </button>
         </div>
 
@@ -113,7 +149,7 @@ export function TravellerHomePage() {
         <section className="flex flex-col gap-3">
           <h2 className="font-headline text-headline-md text-primary">Your Reservation Requests</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {bookings.slice(0, 2).map((b) => (
+            {bookings.slice(0, 4).map((b) => (
               <div
                 key={b.id}
                 className="bg-surface-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-4"
@@ -125,9 +161,20 @@ export function TravellerHomePage() {
                     {b.slot} • Hosted by {b.hostName}
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-primary-tint text-primary text-label-sm capitalize shrink-0">
-                  {b.status}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="px-3 py-1 rounded-full bg-primary-tint text-primary text-label-sm capitalize">
+                    {b.status}
+                  </span>
+                  {(b.status === 'requested' || b.status === 'approved') && (
+                    <button
+                      type="button"
+                      onClick={() => void updateBookingStatus(b.id, 'cancelled')}
+                      className="px-2.5 py-1 rounded-lg border border-outline-variant text-label-sm text-sos hover:bg-sos-container/40"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -156,7 +203,7 @@ export function TravellerHomePage() {
           <div className="bg-surface-lowest border border-outline-variant rounded-xl p-8 text-center">
             <p className="font-title text-title-md text-primary">No published experiences in {city} yet</p>
             <p className="text-body-md text-on-surface-variant mt-1">
-              Switch back to Jaipur to explore verified local experiences.
+              Sign in as an Admin and click &quot;Seed Initial Demo Data&quot; in Admin Verification, or switch back to Jaipur.
             </p>
           </div>
         )}

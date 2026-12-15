@@ -5,19 +5,21 @@ import { useAuth } from '../../app/AuthContext';
 import type { UserRole } from '../../types/domain';
 
 export function LoginPage() {
-  const { signInDemo } = useAuth();
+  const { signInDemo, signInFirebase, isFirebaseMode } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'email' | 'otp-sim'>('email');
+  const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('Priya Nair');
-  const [email, setEmail] = useState('priya.traveller@safelocal.demo');
-  const [password, setPassword] = useState('SafeLocal@2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('traveller');
   const [otpCode, setOtpCode] = useState('123456');
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -34,6 +36,20 @@ export function LoginPage() {
       return;
     }
 
+    if (isFirebaseMode && mode === 'email') {
+      try {
+        setSubmitting(true);
+        await signInFirebase({ email: email.trim(), password, name, isRegister });
+        navigate('/');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Authentication failed.';
+        setError(msg.replace('Firebase: ', ''));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     signInDemo({ email, name, role });
     if (role === 'traveller') navigate('/');
     if (role === 'host') navigate('/host/apply');
@@ -47,7 +63,9 @@ export function LoginPage() {
           <span className="inline-flex items-center gap-1.5 text-label-sm text-primary bg-primary-tint px-3 py-1 rounded-full self-start">
             <ShieldCheck className="w-4 h-4" /> Women-first solo travel platform
           </span>
-          <h1 className="font-headline text-headline-md text-primary">Sign in to SafeLocal</h1>
+          <h1 className="font-headline text-headline-md text-primary">
+            {isFirebaseMode && isRegister ? 'Create SafeLocal Account' : 'Sign in to SafeLocal'}
+          </h1>
           <p className="text-body-md text-on-surface-variant">
             Explore like a local, with a local looking out for you.
           </p>
@@ -74,6 +92,21 @@ export function LoginPage() {
           </button>
         </div>
 
+        {isFirebaseMode && mode === 'email' && (
+          <div className="flex items-center justify-between text-body-md bg-surface-low rounded-lg px-3 py-2">
+            <span className="text-on-surface-variant">
+              {isRegister ? 'Already have an account?' : 'New to SafeLocal?'}
+            </span>
+            <button
+              type="button"
+              onClick={() => { setIsRegister((v) => !v); setError(''); }}
+              className="text-label-md text-primary underline"
+            >
+              {isRegister ? 'Sign in instead' : 'Create account'}
+            </button>
+          </div>
+        )}
+
         {mode === 'otp-sim' && (
           <div className="rounded-lg bg-warning-container text-on-warning-container px-3 py-2 text-body-md">
             <strong>Test-only UI simulation:</strong> Not real SMS verification. Use code{' '}
@@ -89,16 +122,18 @@ export function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
-            <span className="text-label-md text-on-surface">Full Name</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-body-md focus:outline-none focus:border-primary"
-              required
-            />
-          </label>
+          {(!isFirebaseMode || isRegister || mode === 'otp-sim') && (
+            <label className="flex flex-col gap-1">
+              <span className="text-label-md text-on-surface">Full Name</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-body-md focus:outline-none focus:border-primary"
+                required
+              />
+            </label>
+          )}
 
           <label className="flex flex-col gap-1">
             <span className="text-label-md text-on-surface">Email Address</span>
@@ -108,6 +143,7 @@ export function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
                 className="w-full rounded-lg border border-outline-variant bg-surface-lowest pl-9 pr-3 py-2.5 text-body-md focus:outline-none focus:border-primary"
                 required
               />
@@ -121,6 +157,7 @@ export function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
                 className="rounded-lg border border-outline-variant bg-surface-lowest px-3 py-2.5 text-body-md focus:outline-none focus:border-primary"
                 required
               />
@@ -147,38 +184,47 @@ export function LoginPage() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            <span className="text-label-md text-on-surface">Continue as</span>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: 'traveller', label: 'Traveller' },
-                  { id: 'host', label: 'Guardian-Host' },
-                  { id: 'admin', label: 'Admin Demo' },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setRole(item.id)}
-                  className={`py-2 px-2 rounded-lg border text-label-sm transition-colors ${
-                    role === item.id
-                      ? 'border-primary bg-primary-tint text-primary'
-                      : 'border-outline-variant bg-surface-lowest text-on-surface-variant'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+          {(!isFirebaseMode || mode === 'otp-sim') && (
+            <div className="flex flex-col gap-2">
+              <span className="text-label-md text-on-surface">Continue as</span>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: 'traveller', label: 'Traveller' },
+                    { id: 'host', label: 'Guardian-Host' },
+                    { id: 'admin', label: 'Admin Demo' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setRole(item.id)}
+                    className={`py-2 px-2 rounded-lg border text-label-sm transition-colors ${
+                      role === item.id
+                        ? 'border-primary bg-primary-tint text-primary'
+                        : 'border-outline-variant bg-surface-lowest text-on-surface-variant'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <button
             type="submit"
-            className="mt-2 w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
+            disabled={submitting}
+            className="mt-2 w-full py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>Continue to SafeLocal</span>
+            <span>
+              {submitting
+                ? 'Please wait...'
+                : isFirebaseMode && isRegister && mode === 'email'
+                ? 'Create Account'
+                : 'Continue to SafeLocal'}
+            </span>
           </button>
         </form>
 

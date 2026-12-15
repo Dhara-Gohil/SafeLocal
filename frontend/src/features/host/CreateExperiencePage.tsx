@@ -1,28 +1,35 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Lock, PlusCircle } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Lock, PlusCircle, Save } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import type { Experience } from '../../types/domain';
 
 export function CreateExperiencePage() {
-  const { user, addExperience } = useAuth();
+  const { id } = useParams<{ id: string }>();
+  const { user, experiences, addExperience, updateExperience } = useAuth();
   const navigate = useNavigate();
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<Experience['category']>('Heritage Walks');
-  const [description, setDescription] = useState('');
-  const [priceInr, setPriceInr] = useState(1500);
-  const [durationHours, setDurationHours] = useState(2.5);
-  const [capacity, setCapacity] = useState(4);
-  const [meetingPoint, setMeetingPoint] = useState('');
-  const [scheduleSlot, setScheduleSlot] = useState('Sun, Dec 20 • 07:00 AM');
+  const existing = id ? experiences.find((e) => e.id === id) : undefined;
+
+  const [title, setTitle] = useState(existing?.title ?? '');
+  const [category, setCategory] = useState<Experience['category']>(
+    existing?.category ?? 'Heritage Walks'
+  );
+  const [description, setDescription] = useState(existing?.description ?? '');
+  const [priceInr, setPriceInr] = useState(existing?.priceInr ?? 1500);
+  const [durationHours, setDurationHours] = useState(existing?.durationHours ?? 2.5);
+  const [capacity, setCapacity] = useState(existing?.capacity ?? 4);
+  const [meetingPoint, setMeetingPoint] = useState(existing?.meetingPoint ?? '');
+  const [scheduleSlot, setScheduleSlot] = useState(
+    existing?.scheduleSlots[0] ?? 'Sun, Dec 20 • 07:00 AM'
+  );
 
   const isApproved = user?.hostVerificationStatus === 'approved';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isApproved) return;
-    addExperience({
+    const payload = {
       title,
       category,
       description,
@@ -31,7 +38,12 @@ export function CreateExperiencePage() {
       capacity,
       meetingPoint,
       scheduleSlot,
-    });
+    };
+    if (existing) {
+      await updateExperience(existing.id, payload);
+    } else {
+      await addExperience(payload);
+    }
     navigate('/host');
   };
 
@@ -53,7 +65,9 @@ export function CreateExperiencePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
-      <h1 className="font-headline text-headline-lg text-primary">Create New Experience</h1>
+      <h1 className="font-headline text-headline-lg text-primary">
+        {existing ? 'Edit Experience' : 'Create New Experience'}
+      </h1>
 
       <form
         onSubmit={handleSubmit}
@@ -165,7 +179,8 @@ export function CreateExperiencePage() {
           type="submit"
           className="self-start inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-secondary text-on-secondary font-label text-label-lg hover:opacity-90"
         >
-          <PlusCircle className="w-4 h-4" /> Save &amp; Publish Experience
+          {existing ? <Save className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
+          <span>{existing ? 'Save Changes' : 'Save & Publish Experience'}</span>
         </button>
       </form>
     </div>
